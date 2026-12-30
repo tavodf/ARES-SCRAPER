@@ -30,12 +30,9 @@ def _cors_origin(origin: str | None) -> str | None:
 
 class handler(BaseHTTPRequestHandler):
     def _send_cors(self):
-        allowed = _cors_origin(self.headers.get("Origin"))
-        if allowed:
-            self.send_header("Access-Control-Allow-Origin", allowed)
-            self.send_header("Vary", "Origin")
-            self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
-            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Accept")
 
     def do_OPTIONS(self):
         self.send_response(204)

@@ -1276,10 +1276,42 @@
       runAnalysis();
     }
 
+    const PROD_API_BASE = 'https://ares.novuxops.com';
+
+    function resolveApiBase() {
+      try {
+        const proto = window.location.protocol;
+        const host = window.location.hostname || '';
+        if ((proto === 'http:' || proto === 'https:') &&
+            (host === 'ares.novuxops.com' || host.endsWith('.vercel.app') || host === 'localhost' || host === '127.0.0.1')) {
+          return '';
+        }
+      } catch (_) {}
+      return PROD_API_BASE;
+    }
+
+    async function apiFetchJson(pathWithQuery) {
+      const base = resolveApiBase();
+      const primaryUrl = base + pathWithQuery;
+      try {
+        const res = await fetch(primaryUrl, { method: 'GET', headers: { 'Accept': 'application/json' } });
+        const ct = (res.headers.get('content-type') || '').toLowerCase();
+        if (!ct.includes('application/json') && base === '') {
+          throw new Error('non-json-local');
+        }
+        return { res, data: await res.json() };
+      } catch (err) {
+        if (base !== PROD_API_BASE) {
+          const res2 = await fetch(PROD_API_BASE + pathWithQuery, { method: 'GET', headers: { 'Accept': 'application/json' } });
+          return { res: res2, data: await res2.json() };
+        }
+        throw err;
+      }
+    }
+
     async function initHealth() {
       try {
-        const res = await fetch('/api/health');
-        const data = await res.json();
+        const { data } = await apiFetchJson('/api/health');
         if (data.fx_usd_cop) {
           currentFx = Number(data.fx_usd_cop);
           document.getElementById('fxPill').textContent = `TRM: 1 USD = ${fmtCop(currentFx)} COP`;
@@ -1290,7 +1322,9 @@
         document.getElementById('connStatus').textContent = extra > 0
           ? `[✓] ${directCount} CONECTORES DIRECTOS + ${extra} API PRO ACTIVA`
           : `[✓] ${directCount} CONECTORES DIRECTOS CO ACTIVOS · SHOPPING API LISTA`;
-      } catch (_) {}
+      } catch (_) {
+        document.getElementById('fxPill').textContent = `TRM: 1 USD = ${fmtCop(currentFx)} COP`;
+      }
     }
 
     // =========================================================================
@@ -1304,11 +1338,7 @@
       if (overridePrice > 0) params.set('price_cop', String(overridePrice));
       params.set('channel', channel);
 
-      const res = await fetch('/api/analyze?' + params.toString(), {
-        method: 'GET',
-        headers: { 'Accept': 'application/json' },
-      });
-      const data = await res.json();
+      const { res, data } = await apiFetchJson('/api/analyze?' + params.toString());
       if (!res.ok || data.status === 'error') {
         throw new Error(data.message || 'Error en el análisis.');
       }

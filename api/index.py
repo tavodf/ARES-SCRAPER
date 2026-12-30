@@ -51,12 +51,9 @@ def _safe_int(val, default: int = 0) -> int:
 
 class handler(BaseHTTPRequestHandler):
     def _send_cors_headers(self):
-        allowed = resolve_allowed_cors_origin(self.headers.get("Origin"))
-        if allowed:
-            self.send_header("Access-Control-Allow-Origin", allowed)
-            self.send_header("Vary", "Origin")
-            self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
-            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type, Accept")
 
     def _send_json(self, status_code: int, payload: dict):
         body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -88,10 +85,19 @@ class handler(BaseHTTPRequestHandler):
         if path == "/api/health":
             self._send_json(200, {
                 "status": "ok",
-                "engine": "NOVUX ARES 2.0",
+                "engine": "NOVUX ARES GRID 2.0",
                 "fx_usd_cop": get_usd_to_cop_rate(),
                 "connectors": {
-                    "direct_free": ["Falabella CO", "Jumbo CO", "Olímpica", "Panamericana", "Homecenter CO"],
+                    "direct_free": [
+                        "Falabella CO",
+                        "Jumbo CO",
+                        "Olímpica",
+                        "Tiendas Metro CO",
+                        "Panamericana",
+                        "Pepeganga",
+                        "Homecenter CO",
+                        "Tugó CO",
+                    ],
                     "serper_shopping_active": bool(os.getenv("SERPER_API_KEY", "").strip()),
                     "serpapi_shopping_active": bool(os.getenv("SERPAPI_KEY", "").strip()),
                     "meli_api_active": bool(os.getenv("MELI_ACCESS_TOKEN", "").strip()),
