@@ -1230,7 +1230,7 @@
 
       const thumb = document.getElementById('srcThumbBox');
       thumb.outerHTML = src.image_url
-        ? `<img id="srcThumbBox" class="src-img" src="${esc(src.image_url)}" alt="" onerror="this.style.display='none'">`
+        ? `<img id="srcThumbBox" class="src-img" src="${esc(src.image_url)}" alt="${esc(src.title)}" referrerpolicy="no-referrer" onerror="this.outerHTML='<div id=&quot;srcThumbBox&quot; class=&quot;src-img-empty&quot;>ARES</div>'">`
         : `<div id="srcThumbBox" class="src-img-empty">ARES</div>`;
 
       const tags = [];

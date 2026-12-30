@@ -657,13 +657,19 @@ def extract_source_product(
                                 title = cand
                                 break
                 if not image_url:
-                    m_img = re.search(
+                    img_patterns = [
                         r'<meta[^>]+property=["\']og:image["\'][^>]+content=["\']([^"\']+)["\']',
-                        html_body,
-                        re.I,
-                    )
-                    if m_img:
-                        image_url = m_img.group(1).strip()
+                        r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']og:image["\']',
+                        r'"hiRes"\s*:\s*"(https://m\.media-amazon\.com/images/I/[^"]+)"',
+                        r'data-old-hires=["\'](https://[^"\']+)["\']',
+                        r'"large"\s*:\s*"(https://m\.media-amazon\.com/images/I/[^"]+)"',
+                        r'id=["\']landingImage["\'][^>]*src=["\'](https://[^"\']+)["\']',
+                    ]
+                    for ipat in img_patterns:
+                        m_img = re.search(ipat, html_body, re.I)
+                        if m_img:
+                            image_url = m_img.group(1).strip()
+                            break
                 if price_val <= 0:
                     if "amazon." in domain:
                         # Selectores específicos de precio real de Amazon (nunca regex genérico de scripts)
@@ -1481,6 +1487,13 @@ def analyze_product_opportunity(
                             by_name[name]["status"] = "ok"
                     else:
                         telemetry.append(et)
+
+    # Si la página origen (o búsqueda por nombre) no trajo imagen, heredar la foto de la mejor oferta homologada
+    if not source.get("image_url") and offers:
+        for cand in offers:
+            if cand.get("image_url"):
+                source["image_url"] = cand["image_url"]
+                break
 
     intelligence = compute_market_intelligence(
         source=source,
