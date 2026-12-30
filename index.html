@@ -1,1323 +1,1593 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NOVUX ARES — Recolección Automática de Datos Web y Catálogos B2B</title>
-    <meta name="description" content="NOVUX ARES: Motor de extracción automática de datos web, precios, inventarios y directorios masivos listos para Excel, BI o bases de datos corporativas.">
-    <meta name="robots" content="index, follow">
-    <link rel="canonical" href="https://ares.novuxops.com/">
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content="NOVUX ARES">
-    <meta property="og:url" content="https://ares.novuxops.com/">
-    <meta property="og:title" content="NOVUX ARES — Recolección Automática de Datos Web B2B">
-    <meta property="og:description" content="Extrae catálogos, precios y directorios masivos de internet automáticamente y llévalos limpios a tu empresa.">
-    <meta property="og:image" content="https://www.novuxops.com/assets/novux-logo.png">
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content="NOVUX ARES — Recolección Automática de Datos Web">
-    <meta name="twitter:description" content="Extracción masiva de datos comerciales web listos para análisis y toma de decisiones.">
-    <meta name="twitter:image" content="https://www.novuxops.com/assets/novux-logo.png">
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; }
-        body {
-            background-color: #000000;
-            color: #ff3333;
-            font-family: 'Consolas', monospace;
-            overflow: hidden;
-            height: 100vh;
-            display: flex;
-            flex-direction: column;
-        }
-        #matrixCanvas {
-            position: fixed;
-            top: 0; left: 0; width: 100vw; height: 100vh;
-            z-index: 1;
-            opacity: 0.65;
-            pointer-events: none;
-        }
-        header {
-            position: relative; z-index: 10;
-            display: flex; justify-content: space-between; align-items: center;
-            padding: clamp(8px, 1.2vh, 14px) clamp(14px, 2.5vw, 32px);
-            border-bottom: 1px solid #ff0000;
-            background: rgba(0, 0, 0, 0.85);
-            backdrop-filter: blur(6px);
-            flex-wrap: wrap;
-            gap: 8px;
-        }
-        .brand { display: flex; align-items: center; gap: 8px; font-weight: bold; }
-        .brand-logo { border: 1px solid #ff0000; padding: 2px 6px; box-shadow: 0 0 8px #ff0000; color: #ff0000; }
-        .brand-text { font-size: clamp(10px, 1vw, 13px); letter-spacing: 2px; color: #ff4444; }
-        .nav-tabs { display: flex; gap: 10px; }
-        .nav-btn {
-            background: transparent; border: 1px solid #660000; color: #ff6666;
-            padding: 5px 14px; font-size: clamp(10px, 0.95vw, 12px); cursor: pointer; font-family: monospace;
-        }
-        .nav-btn:hover { border-color: #ff0000; color: #ffaaaa; }
-        .nav-btn.active {
-            background: #ff0000; color: #000; font-weight: bold; box-shadow: 0 0 10px #ff0000; border-color: #ff0000;
-        }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NOVUX ARES 2.0 — Radar de Precios, Arbitraje y Opción de Venta desde 1 Link</title>
+  <meta name="description" content="Pega el link de cualquier producto: NOVUX ARES extrae su ficha, compara precios en vivo en el mercado colombiano, encuentra el mejor precio de compra y calcula tu margen neto de venta.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://ares.novuxops.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="NOVUX ARES">
+  <meta property="og:url" content="https://ares.novuxops.com/">
+  <meta property="og:title" content="NOVUX ARES 2.0 — Extracción, Comparativa de Mercado y Margen de Venta">
+  <meta property="og:description" content="Pega 1 link y descubre dónde comprar más barato y cuánto ganas vendiendo en MercadoLibre, Shopify o Dropshipping.">
+  <meta property="og:image" content="https://www.novuxops.com/assets/novux-logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #05070d;
+      --bg-elev: #0b0f17;
+      --bg-card: #0f1522;
+      --bg-input: #070b12;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --emerald: #10b981;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --cyan: #06b6d4;
+      --cyan-soft: rgba(6, 182, 212, 0.14);
+      --crimson: #ef4444;
+      --crimson-soft: rgba(239, 68, 68, 0.14);
+      --gold: #c5a059;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --sans: 'Inter', system-ui, -apple-system, sans-serif;
+    }
 
-        main {
-            position: relative; z-index: 10;
-            flex: 1; padding: clamp(10px, 2vh, 24px) clamp(12px, 3vw, 36px);
-            display: flex; justify-content: center; align-items: center;
-            overflow-y: auto;
-            width: 100%;
-        }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      min-height: 100vh;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
 
-        /* CORE FRAME FLOTANTE RESPONSIVE CON 70% TRANSPARENCIA */
-        .core-frame {
-            width: clamp(320px, 86vw, 1220px);
-            max-height: calc(100vh - 92px);
-            background: rgba(4, 0, 0, 0.70);
-            backdrop-filter: blur(4px);
-            border: 2px solid #ff0000;
-            box-shadow: 0 0 25px rgba(255, 0, 0, 0.35);
-            padding: clamp(12px, 2vh, 22px) clamp(14px, 2.2vw, 28px);
-            display: flex;
-            flex-direction: column;
-            gap: clamp(8px, 1.3vh, 14px);
-            overflow-y: auto;
-        }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(900px 420px at 15% -5%, rgba(239, 68, 68, 0.09), transparent 60%),
+        radial-gradient(800px 420px at 85% 0%, rgba(16, 185, 129, 0.08), transparent 60%),
+        radial-gradient(600px 400px at 50% 100%, rgba(6, 182, 212, 0.06), transparent 65%);
+      pointer-events: none;
+      z-index: 0;
+    }
 
-        .hud-title {
-            text-align: center; font-size: clamp(13px, 1.3vw, 18px); letter-spacing: 3px; color: #ff0000; font-weight: bold;
-        }
-        .hud-sub {
-            text-align: center; font-size: clamp(8px, 0.8vw, 11px); color: #882222; letter-spacing: 2px; margin-bottom: 2px;
-        }
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 20px 64px;
+    }
 
-        .target-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-        .target-row label { font-size: clamp(10px, 0.95vw, 12px); color: #ff4444; white-space: nowrap; font-weight: bold; }
-        .target-row input {
-            flex: 1; min-width: 200px; background: rgba(0, 0, 0, 0.75); border: 1px solid #aa0000; color: #ff9999;
-            padding: 8px 12px; font-family: monospace; font-size: clamp(10px, 0.95vw, 12px);
-        }
-        .target-row input:focus { outline: none; border-color: #ff0000; box-shadow: 0 0 10px #ff0000; }
-        .btn-flow {
-            background: #ff0000; color: #000; border: none; padding: 8px 18px;
-            font-weight: bold; font-family: monospace; cursor: pointer; letter-spacing: 1px;
-            box-shadow: 0 0 12px #ff0000; white-space: nowrap; font-size: clamp(10px, 0.95vw, 12px);
-        }
+    /* HEADER */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 0;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.8);
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.2), rgba(245, 158, 11, 0.16));
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      display: grid;
+      place-items: center;
+      font-family: var(--mono);
+      font-weight: 700;
+      font-size: 13px;
+      color: #fca5a5;
+      box-shadow: 0 0 20px rgba(239, 68, 68, 0.2);
+    }
+    .brand-title {
+      font-family: var(--mono);
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+    }
+    .brand-title span { color: var(--amber); }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
 
-        .clean-check {
-            font-size: clamp(9px, 0.85vw, 11px); color: #ff6666;
-            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
-        }
-        .clean-check-left { display: flex; align-items: center; gap: 6px; }
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+    .btn-wa {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s;
+    }
+    .btn-wa:hover {
+      background: var(--emerald);
+      color: #022c22;
+    }
 
-        /* PANEL KPI TÁCTICO RESPONSIVE */
-        .kpi-row {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-        }
-        .kpi-card {
-            background: rgba(12, 0, 0, 0.75);
-            border: 1px solid #550000;
-            padding: clamp(5px, 0.9vh, 10px) 8px;
-            text-align: center;
-        }
-        .kpi-title { font-size: clamp(7.5px, 0.7vw, 9.5px); color: #993333; letter-spacing: 1px; margin-bottom: 2px; }
-        .kpi-val { font-size: clamp(11px, 1.1vw, 15px); font-weight: bold; color: #00ff66; }
+    /* HERO & SEARCH COMMAND BAR */
+    .hero {
+      padding: 28px 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .hero h1 {
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      max-width: 760px;
+    }
+    .hero h1 .hl {
+      background: linear-gradient(90deg, #fbbf24, #10b981);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+    .hero p {
+      margin-top: 8px;
+      color: var(--text-muted);
+      font-size: 14px;
+      max-width: 700px;
+    }
 
-        .console-card {
-            background: rgba(2, 0, 0, 0.65);
-            border: 1px solid #550000;
-            display: flex; flex-direction: column;
-            flex: 1;
-            min-height: 135px;
-            height: clamp(150px, 30vh, 420px);
-            padding: 10px;
-        }
-        .console-header {
-            display: flex; justify-content: space-between; align-items: center; font-size: clamp(9px, 0.85vw, 11px);
-            color: #882222; border-bottom: 1px solid #330000; padding-bottom: 4px; margin-bottom: 6px;
-            flex-wrap: wrap; gap: 6px;
-        }
-        .console-actions {
-            display: flex; gap: 10px; align-items: center;
-        }
-        .console-action-btn {
-            cursor: pointer; color: #ff6666; padding: 2px 8px; border: 1px solid #550000; background: rgba(30, 0, 0, 0.6);
-        }
-        .console-action-btn:hover {
-            border-color: #ff0000; color: #00ff66;
-        }
-        .console-stream {
-            flex: 1; overflow-y: auto; font-size: clamp(10.5px, 0.95vw, 12.5px); line-height: 1.45; color: #ff7777;
-            user-select: text !important; -webkit-user-select: text !important;
-            cursor: text; outline: none; padding: 2px 4px;
-            white-space: pre-wrap; word-break: break-word;
-        }
-        .console-stream:focus {
-            border-left: 2px solid #ff0000;
-            background: rgba(15, 0, 0, 0.45);
-        }
+    /* MODE TOGGLE */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      padding: 9px 16px;
+      border-radius: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+    }
+    .mode-btn.active-seller {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(6, 182, 212, 0.16));
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+    .mode-btn.active-shopper {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(239, 68, 68, 0.16));
+      color: #fde68a;
+      border: 1px solid rgba(245, 158, 11, 0.5);
+    }
 
-        .cli-row { display: flex; gap: 8px; align-items: center; margin-top: 2px; flex-wrap: wrap; }
-        .cli-row span { font-size: clamp(10px, 0.95vw, 12px); color: #ff0000; font-weight: bold; }
-        .cli-row input {
-            flex: 1; min-width: 180px; background: rgba(0, 0, 0, 0.75); border: 1px solid #550000; color: #ff8888;
-            padding: 6px 10px; font-family: monospace; font-size: clamp(10px, 0.95vw, 12px);
-        }
-        .cli-row input:focus { outline: none; border-color: #ff0000; }
-        .btn-cli {
-            background: #220000; border: 1px solid #880000; color: #ff6666;
-            padding: 5px 12px; font-family: monospace; font-size: clamp(9.5px, 0.85vw, 11px); cursor: pointer;
-        }
-        .btn-cli:hover { background: #ff0000; color: #000; font-weight: bold; }
-        .chips-bar { display: flex; flex-wrap: wrap; gap: 6px; font-size: clamp(9.5px, 0.85vw, 11px); margin-top: 5px; }
-        .chip {
-            background: rgba(20, 0, 0, 0.6); border: 1px solid #440000; color: #aa4444;
-            padding: 3px 8px; cursor: pointer;
-        }
-        .chip:hover { border-color: #ff0000; color: #ff0000; }
+    /* COMMAND CARD */
+    .command-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+    }
+    .url-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .url-input-wrap input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      color: var(--text);
+      padding: 14px 16px;
+      font-size: 14px;
+      font-family: var(--sans);
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .url-input-wrap input:focus {
+      outline: none;
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+    }
+    .btn-analyze {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #022c22;
+      border: none;
+      border-radius: 10px;
+      padding: 0 24px;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: transform 0.15s, filter 0.15s;
+    }
+    .btn-analyze:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+    .btn-analyze:disabled { opacity: 0.6; cursor: wait; }
 
-        /* VISTA DE DATOS E INTELIGENCIA COMERCIAL RESPONSIVE */
-        #viewDatos {
-            display: none;
-            width: clamp(320px, 92vw, 1440px);
-            height: calc(100vh - 96px);
-            flex-direction: column;
-        }
-        .data-toolbar {
-            display: flex; justify-content: space-between; align-items: center; gap: 10px;
-            background: rgba(10, 0, 0, 0.88); padding: 10px 14px; border: 1px solid #ff0000;
-            flex-wrap: wrap;
-        }
-        .filter-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-        .search-input {
-            background: #050000; border: 1px solid #880000; color: #ffcccc;
-            padding: 5px 10px; font-family: monospace; font-size: 11px; width: clamp(150px, 18vw, 260px);
-        }
-        .search-input:focus { outline: none; border-color: #ff0000; }
-        .table-wrap {
-            flex: 1; background: rgba(5, 0, 0, 0.85); border: 1px solid #ff0000;
-            overflow-y: auto; margin-top: 8px;
-        }
-        table { width: 100%; border-collapse: collapse; font-size: clamp(10.5px, 0.9vw, 12.5px); text-align: left; }
-        th { background: #150000; color: #ff0000; padding: 8px; border-bottom: 1px solid #aa0000; position: sticky; top: 0; }
-        td { padding: 6px 8px; border-bottom: 1px solid #220000; color: #ffcccc; }
-        tr:hover td { background: rgba(255, 0, 0, 0.08); }
-        .td-price { color: #00ff66; font-weight: bold; }
+    .secondary-inputs {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .optional-fields {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .mini-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .mini-field input, .mini-field select {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 12px;
+      font-family: var(--mono);
+      outline: none;
+    }
+    .mini-field select option { background: var(--bg-card); color: var(--text); }
 
-        footer {
-            position: relative; z-index: 10;
-            display: flex; justify-content: space-between; align-items: center;
-            padding: 6px clamp(14px, 2.5vw, 32px); font-size: clamp(9px, 0.8vw, 11px); color: #661111;
-            border-top: 1px solid #330000; background: rgba(0, 0, 0, 0.9);
-            flex-wrap: wrap; gap: 6px;
-        }
+    .demo-chips {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .demo-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+    }
+    .chip {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .chip:hover {
+      border-color: var(--amber);
+      color: #fde68a;
+    }
 
-        .modal-overlay {
-            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-            background: rgba(0, 0, 0, 0.88); z-index: 100;
-            justify-content: center; align-items: center; padding: 16px;
-        }
-        .modal-box {
-            background: #080000; border: 2px solid #ff0000;
-            box-shadow: 0 0 30px #ff0000; padding: 20px; width: min(92vw, 480px);
-        }
-        .modal-actions { display: flex; gap: 10px; margin-top: 14px; }
-        .modal-actions button {
-            flex: 1; padding: 8px; font-family: monospace; font-size: 11px; font-weight: bold; cursor: pointer;
-        }
-        .btn-yes { background: #ff0000; color: #000; border: none; }
-        .btn-no { background: #220000; color: #ff5555; border: 1px solid #660000; }
+    /* LIVE PIPELINE STEPPER */
+    .pipeline-bar {
+      display: none;
+      background: rgba(6, 182, 212, 0.07);
+      border: 1px solid rgba(6, 182, 212, 0.35);
+      border-radius: 10px;
+      padding: 12px 16px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .pipeline-bar.visible { display: flex; }
+    .pipeline-steps {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+    .p-step { color: var(--text-dim); display: inline-flex; align-items: center; gap: 6px; }
+    .p-step.active { color: #67e8f9; font-weight: 700; }
+    .p-step.done { color: #6ee7b7; }
+    .spinner {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(103, 232, 249, 0.25);
+      border-top-color: #67e8f9;
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
 
-        @media (max-width: 760px) {
-            .kpi-row { grid-template-columns: repeat(2, 1fr); }
-            .btn-flow { width: 100%; }
-            .core-frame { width: 96vw; }
-            #viewDatos { width: 96vw; }
-        }
-    
-        /* ====================================================================
-         * NOVA TOUR BOT // ARES CYBER EDITION
-         * ==================================================================== */
-        #aresTourPill {
-            position: fixed; bottom: 22px; right: 22px; z-index: 95;
-            display: flex; align-items: center; gap: 8px;
-            padding: 8px 16px; border-radius: 25px;
-            background: rgba(14, 0, 0, 0.94);
-            border: 1px solid #ff3333; color: #ffd700;
-            font-family: 'Consolas', monospace; font-size: 11px; font-weight: bold;
-            box-shadow: 0 0 20px rgba(255, 0, 0, 0.5);
-            cursor: pointer; transition: all 0.25s ease;
-        }
-        #aresTourPill:hover {
-            transform: translateY(-2px) scale(1.04);
-            border-color: #ffd700; box-shadow: 0 0 25px rgba(255, 215, 0, 0.6);
-        }
-        #aresTourCard {
-            display: none; position: fixed; z-index: 98;
-            width: min(92vw, 460px);
-            background: rgba(10, 0, 0, 0.96);
-            border: 2px solid #ff0000; border-radius: 12px;
-            box-shadow: 0 0 40px rgba(255, 0, 0, 0.55), 0 20px 50px rgba(0, 0, 0, 0.95);
-            padding: 20px; font-family: 'Consolas', monospace; color: #fff;
-            backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-        }
-        .tour-header {
-            display: flex; justify-content: space-between; align-items: center;
-            border-bottom: 1px solid #440000; padding-bottom: 10px; margin-bottom: 12px;
-        }
-        .tour-avatar {
-            width: 32px; height: 32px; border-radius: 8px;
-            background: rgba(255, 0, 0, 0.2); border: 1px solid #ff0000;
-            display: flex; align-items: center; justify-content: center;
-            font-size: 16px; color: #ffd700;
-        }
-        .tour-badge {
-            display: inline-block; font-size: 9.5px; color: #ffd700;
-            background: rgba(255, 215, 0, 0.15); border: 1px solid rgba(255, 215, 0, 0.4);
-            padding: 2px 8px; border-radius: 12px; margin-bottom: 8px; text-transform: uppercase;
-        }
-        .tour-title { font-size: 14px; font-weight: bold; color: #fff; margin-bottom: 8px; line-height: 1.3; }
-        .tour-text { font-size: 11px; color: #ffcccc; line-height: 1.5; margin-bottom: 16px; }
-        .tour-footer {
-            display: flex; justify-content: space-between; align-items: center;
-            border-top: 1px solid #330000; padding-top: 10px;
-        }
-        .tour-dots { display: flex; gap: 4px; }
-        .tour-dot { width: 6px; height: 6px; border-radius: 50%; background: #440000; }
-        .tour-dot.active { width: 14px; border-radius: 4px; background: #ffd700; }
-        .tour-btn {
-            background: #ff0000; color: #000; border: none; padding: 6px 14px;
-            font-family: 'Consolas', monospace; font-size: 11px; font-weight: bold; cursor: pointer;
-            box-shadow: 0 0 10px #ff0000;
-        }
-        .tour-btn-prev {
-            background: #220000; color: #ff6666; border: 1px solid #660000;
-            margin-right: 6px; box-shadow: none;
-        }
-        .tour-btn-wa {
-            background: linear-gradient(135deg, #10b981, #059669); color: #fff;
-            box-shadow: 0 0 15px rgba(16, 185, 129, 0.5); text-decoration: none;
-            display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px;
-            font-size: 11px; font-weight: bold; border-radius: 4px;
-        }
+    .error-banner {
+      display: none;
+      background: var(--crimson-soft);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #fecaca;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+    }
+    .error-banner.visible { display: block; }
 
-    </style>
+    /* EMPTY STATE */
+    .empty-state {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    .how-card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .how-num {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--amber);
+      letter-spacing: 0.08em;
+      margin-bottom: 6px;
+    }
+    .how-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .how-card p { font-size: 13px; color: var(--text-muted); }
+
+    /* RESULTS LAYOUT */
+    .results-root { display: none; flex-direction: column; gap: 18px; margin-top: 10px; }
+    .results-root.visible { display: flex; }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1.25fr;
+      gap: 16px;
+    }
+    .card {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .card-eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    /* SOURCE PRODUCT CARD */
+    .source-body {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .source-thumb {
+      width: 96px;
+      height: 96px;
+      border-radius: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      object-fit: contain;
+      padding: 6px;
+      flex-shrink: 0;
+    }
+    .source-thumb.placeholder {
+      background: var(--bg-card);
+      display: grid;
+      place-items: center;
+      color: var(--text-dim);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+    .source-meta { flex: 1; min-width: 0; }
+    .source-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+    .source-price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .price-big {
+      font-family: var(--mono);
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .price-sub {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .price-strike {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--text-dim);
+      text-decoration: line-through;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .badge-emerald { background: var(--emerald-soft); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .badge-amber { background: var(--amber-soft); color: #fde68a; border: 1px solid rgba(245, 158, 11, 0.4); }
+    .badge-crimson { background: var(--crimson-soft); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.4); }
+    .badge-cyan { background: var(--cyan-soft); color: #67e8f9; border: 1px solid rgba(6, 182, 212, 0.4); }
+    .badge-muted { background: rgba(51, 65, 85, 0.4); color: var(--text-muted); border: 1px solid var(--border); }
+
+    .source-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+    .warn-note {
+      margin-top: 10px;
+      font-size: 12px;
+      color: #fde68a;
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+
+    /* VERDICT CARD */
+    .verdict-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .verdict-card.good { border-color: rgba(16, 185, 129, 0.55); background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), var(--bg-elev)); }
+    .verdict-card.mid { border-color: rgba(245, 158, 11, 0.55); background: linear-gradient(180deg, rgba(245, 158, 11, 0.08), var(--bg-elev)); }
+    .verdict-card.risk { border-color: rgba(239, 68, 68, 0.55); background: linear-gradient(180deg, rgba(239, 68, 68, 0.08), var(--bg-elev)); }
+
+    .verdict-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .v-box {
+      background: rgba(5, 7, 13, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+    }
+    .v-box-label { font-size: 11px; color: var(--text-muted); margin-bottom: 3px; }
+    .v-box-val { font-family: var(--mono); font-size: 18px; font-weight: 800; }
+    .v-box-sub { font-family: var(--mono); font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+    .verdict-advice { font-size: 13px; color: #e2e8f0; }
+
+    .btn-primary-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 9px;
+      background: var(--amber);
+      color: #1c1917;
+      font-weight: 800;
+      font-size: 13px;
+      text-decoration: none;
+      transition: filter 0.15s;
+    }
+    .btn-primary-link:hover { filter: brightness(1.08); }
+
+    /* KPI ROW */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .kpi-box {
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px 16px;
+    }
+    .kpi-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 20px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+    .kpi-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+
+    /* SELLER SIMULATOR */
+    .sim-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .sim-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .sim-field label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .sim-field input, .sim-field select {
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 9px 10px;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+      outline: none;
+    }
+    .sim-field input:focus, .sim-field select:focus { border-color: var(--emerald); }
+
+    .cost-bar-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .cost-bar {
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+    }
+    .seg-cost { background: #3b82f6; }
+    .seg-fee { background: #f59e0b; }
+    .seg-ops { background: #a855f7; }
+    .seg-profit { background: #10b981; }
+    .seg-loss { background: #ef4444; }
+    .cost-legend {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .leg-item { display: inline-flex; align-items: center; gap: 6px; }
+    .leg-dot { width: 9px; height: 9px; border-radius: 3px; }
+
+    /* MARKET TABLE */
+    .table-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-btn {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-btn.active {
+      background: var(--cyan-soft);
+      border-color: rgba(6, 182, 212, 0.5);
+      color: #67e8f9;
+    }
+    .export-group { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-ghost {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-ghost:hover { border-color: var(--amber); color: #fde68a; }
+
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th {
+      text-align: left;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      border-bottom: 1px solid var(--border-strong);
+      white-space: nowrap;
+    }
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.65);
+      vertical-align: middle;
+    }
+    tr:hover td { background: rgba(15, 21, 34, 0.85); }
+    .prod-cell {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 240px;
+      max-width: 420px;
+    }
+    .prod-mini-img {
+      width: 42px;
+      height: 42px;
+      border-radius: 6px;
+      background: #fff;
+      object-fit: contain;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+    .prod-name {
+      font-weight: 600;
+      color: var(--text);
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .store-cell { white-space: nowrap; }
+    .store-main { font-weight: 700; color: var(--text); }
+    .store-seller { font-size: 11.5px; color: var(--text-dim); }
+    .price-cell { font-family: var(--mono); font-weight: 700; white-space: nowrap; }
+    .actions-cell { white-space: nowrap; display: flex; gap: 6px; align-items: center; }
+    .btn-mini {
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-input);
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-mini:hover { border-color: var(--emerald); color: #6ee7b7; }
+    .btn-mini-accent {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: var(--emerald-soft);
+      color: #6ee7b7;
+    }
+
+    /* TELEMETRY FOOTER */
+    .telemetry-grid {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tel-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .tel-chip.ok { border-color: rgba(16, 185, 129, 0.4); color: #a7f3d0; }
+    .tel-chip.standby { border-color: rgba(245, 158, 11, 0.35); color: #fde68a; }
+
+    /* RESPONSIVE */
+    @media (max-width: 980px) {
+      .top-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+      .sim-grid { grid-template-columns: repeat(2, 1fr); }
+      .empty-state { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .input-row { grid-template-columns: 1fr; }
+      .btn-analyze { padding: 13px 18px; justify-content: center; }
+      .verdict-metrics { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+  </style>
 </head>
 <body>
-    <canvas id="matrixCanvas"></canvas>
-
-    <header>
-        <div class="brand">
-            <span class="brand-logo">[N]</span>
-            <span class="brand-text">NOVUX // ARES GRID</span>
+  <div class="app-shell">
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <a class="brand" href="https://ares.novuxops.com/">
+        <div class="brand-mark">A2</div>
+        <div>
+          <div class="brand-title">NOVUX <span>// ARES 2.0</span></div>
+          <div class="brand-sub">Motor de Extracción, Comparativa de Mercado y Opción de Venta</div>
         </div>
-        <div class="nav-tabs">
-            <button class="nav-btn active" id="tabConsole" onclick="mostrarTab('console')">[ >_ CONSOLA ]</button>
-            <button class="nav-btn" id="tabData" onclick="mostrarTab('data')">[ ☷ DATOS (<span id="countData">0</span>) ]</button>
-        </div>
+      </a>
+      <div class="topbar-right">
+        <div class="pill" id="fxPill"><span class="dot"></span><span>TRM: cargando...</span></div>
+        <div class="pill" id="connPill"><span>Conectores: 5 directos</span></div>
+        <a class="btn-wa" href="https://wa.me/573196300410?text=Hola%20NOVUX%2C%20prob%C3%A9%20ARES%202.0%20y%20quiero%20cotizar%20el%20plan%20Seller%20Pro%20o%20API." target="_blank" rel="noopener noreferrer">
+          Cotizar Plan Pro / API ↗
+        </a>
+      </div>
     </header>
 
-    <main>
-        <div class="core-frame" id="viewConsole">
-            <div>
-                <div class="hud-title">[ NOVUX DATA FACTORY ] // ARES GRID</div>
-                <div class="hud-sub">— EXTRACTOR &amp; MINERÍA WEB EN TIEMPO REAL —</div>
-            </div>
-
-            <div class="target-row">
-                <label>@ URL_OBJETIVO:</label>
-                <input type="text" id="targetUrl" placeholder="https://listado.mercadolibre.com.co/... | https://www.amazon.com/s?k=... | https://www.temu.com/...">
-                <button class="btn-flow" id="btnFlujo" onclick="iniciarReconocimiento()">[ ▶ INICIAR FLUJO ]</button>
-            </div>
-
-            <div class="clean-check">
-                <div class="clean-check-left">
-                    <input type="checkbox" id="cleanDataCheck" checked>
-                    <label for="cleanDataCheck">Limpiar datos automáticamente antes de cada scrap (desmarcar para acumular multi-tienda)</label>
-                </div>
-                <span style="color:#00ff66; font-size:9px;">[✓] SESIÓN STEALTH PERSISTENTE ACTIVA</span>
-            </div>
-
-            <!-- TARJETAS KPI TÁCTICAS -->
-            <div class="kpi-row" id="kpiPanel">
-                <div class="kpi-card">
-                    <div class="kpi-title">REGISTROS ÚNICOS</div>
-                    <div class="kpi-val" id="kpiTotal">0 ITEMS</div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-title">CLONES PURGADOS</div>
-                    <div class="kpi-val" id="kpiPurged" style="color:#ffaa00;">0 NODOS</div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-title">PRECIO PROMEDIO</div>
-                    <div class="kpi-val" id="kpiAvg">$0</div>
-                </div>
-                <div class="kpi-card">
-                    <div class="kpi-title">TIEMPO EJECUCIÓN</div>
-                    <div class="kpi-val" id="kpiTime" style="color:#00ffff;">0.0s</div>
-                </div>
-            </div>
-
-            <div class="console-card">
-                <div class="console-header">
-                    <span>>_ CONSOLE_OUTPUT_STREAM | ARES-OS_DIAGNOSTICS (INTERACTIVA: SELECCIONE, COPIE O ESCRIBA)</span>
-                    <div class="console-actions">
-                        <span class="console-action-btn" onclick="copiarLogs()">[ 📋 COPIAR LOGS ]</span>
-                        <span class="console-action-btn" onclick="limpiarLogs()">[ LIMPIAR LOGS ]</span>
-                    </div>
-                </div>
-                <div class="console-stream" id="logs" contenteditable="true" spellcheck="false">[SYSTEM] Ares Grid OS v1.1 listo. Consola interactiva habilitada (puede seleccionar, copiar o escribir notas/errores aquí).<br></div>
-            </div>
-
-            <div>
-                <div class="cli-row">
-                    <span>COMANDO ></span>
-                    <input type="text" id="cliInput" placeholder="Escriba comando (ayuda, datos, ordenar asc, export json) y presione Enter..." onkeydown="if(event.key==='Enter') procesarComandoCLI()">
-                    <button class="btn-cli" onclick="procesarComandoCLI()">[ EJECUTAR ]</button>
-                </div>
-                <div class="chips-bar">
-                    <span class="chip" onclick="ejecutarChip('ayuda')">ayuda</span>
-                    <span class="chip" onclick="ejecutarChip('limpiardatos')">limpiar datos</span>
-                    <span class="chip" onclick="copiarLogs()">copiar logs</span>
-                    <span class="chip" onclick="limpiarLogs()">limpiar logs</span>
-                    <span class="chip" onclick="mostrarTab('data')">datos</span>
-                    <span class="chip" onclick="ejecutarChip('ordenar_asc')">precio ▲</span>
-                    <span class="chip" onclick="ejecutarChip('ordenar_desc')">precio ▼</span>
-                    <span class="chip" onclick="ejecutarChip('export_json')">export json</span>
-                </div>
-            </div>
+    <!-- HERO + COMMAND BAR -->
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <h1>Pega <span class="hl">1 link de producto</span> y descubre el mejor precio y tu margen real de venta.</h1>
+          <p>Extrae la ficha técnica, escanea tiendas de Colombia en vivo, compara competidores y calcula utilidad neta para MercadoLibre, Shopify o Dropshipping.</p>
         </div>
 
-        <div id="viewDatos">
-            <div class="data-toolbar">
+        <div class="mode-switch" role="tablist" aria-label="Modo de operación">
+          <button type="button" id="btnModeSeller" class="mode-btn active-seller" role="tab" aria-selected="true" onclick="setMode('seller')">
+            Modo E-Commerce / Venta
+          </button>
+          <button type="button" id="btnModeShopper" class="mode-btn" role="tab" aria-selected="false" onclick="setMode('shopper')">
+            Modo Shopper / Mejor Precio
+          </button>
+        </div>
+      </div>
+
+      <form class="command-card" id="analyzeForm" onsubmit="runAnalysis(event)">
+        <div class="input-row">
+          <div class="url-input-wrap">
+            <input
+              type="text"
+              id="productInput"
+              placeholder="Pega el link del producto (Falabella, MercadoLibre, Amazon, Shopify, Jumbo...) o escribe su nombre"
+              autocomplete="off"
+              required
+            >
+          </div>
+          <button type="submit" class="btn-analyze" id="btnAnalyze">
+            <span id="btnAnalyzeText">Analizar Mercado</span>
+            <span>→</span>
+          </button>
+        </div>
+
+        <div class="secondary-inputs">
+          <div class="optional-fields">
+            <label class="mini-field">
+              <span>Costo / Ref. COP (opcional):</span>
+              <input type="number" id="overridePrice" placeholder="Automático" min="0" step="1000" style="width:110px;">
+            </label>
+            <label class="mini-field">
+              <span>Canal de venta:</span>
+              <select id="channelQuickSelect" onchange="syncChannelFromQuick()">
+                <option value="mercadolibre_clasica">MercadoLibre Clásica (14%)</option>
+                <option value="mercadolibre_premium">MercadoLibre Premium (17.5%)</option>
+                <option value="shopify_wompi">Tienda Shopify + Wompi (3.8%)</option>
+                <option value="dropi_cod">Dropshipping Dropi COD (8%)</option>
+                <option value="whatsapp_directo">Venta Directa / WhatsApp (1%)</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="demo-chips">
+            <span class="demo-label">Demos en vivo:</span>
+            <button type="button" class="chip" onclick="loadDemo('https://www.falabella.com.co/falabella-co/product/158755399/audifonos-inalambricos-con-noise-cancelling-wh-ch730n')">
+              Link Falabella · Sony WH-CH730N
+            </button>
+            <button type="button" class="chip" onclick="loadDemo('Freidora de aire Oster 4 litros')">
+              Freidora de Aire Oster
+            </button>
+            <button type="button" class="chip" onclick="loadDemo('Mouse Logitech MX Master 3S')">
+              Logitech MX Master 3S
+            </button>
+          </div>
+        </div>
+
+        <div class="pipeline-bar" id="pipelineBar" aria-live="polite">
+          <div class="pipeline-steps">
+            <span class="p-step" id="step1"><span class="spinner"></span> 1. Extrayendo ficha del link</span>
+            <span class="p-step" id="step2">2. Escaneando tiendas en Colombia</span>
+            <span class="p-step" id="step3">3. Homologando y calculando margen</span>
+          </div>
+          <span class="badge badge-cyan" id="pipelineTimer">0.0s</span>
+        </div>
+
+        <div class="error-banner" id="errorBanner"></div>
+      </form>
+    </section>
+
+    <!-- EMPTY STATE (BEFORE FIRST SEARCH) -->
+    <section class="empty-state" id="emptyState">
+      <article class="how-card">
+        <div class="how-num">PASO 01 // EXTRACCIÓN</div>
+        <h3>Copia y pega 1 solo enlace</h3>
+        <p>ARES lee JSON-LD, OpenGraph, APIs de Shopify y tiendas colombianas. Si un sitio bloquea datacenter, extrae el producto inteligentemente desde la URL.</p>
+      </article>
+      <article class="how-card">
+        <div class="how-num">PASO 02 // RADAR MULTI-TIENDA</div>
+        <h3>Comparativa real del mercado</h3>
+        <p>Busca automáticamente en Falabella, Jumbo, Olímpica, Panamericana y Homecenter (más Google Shopping API al activar <code>SERPER_API_KEY</code>) y filtra accesorios falsos.</p>
+      </article>
+      <article class="how-card">
+        <div class="how-num">PASO 03 // DECISIÓN RENTABLE</div>
+        <h3>Mejor precio o margen de venta</h3>
+        <p>En <strong>Modo Seller</strong> simula comisiones, envío y utilidad neta en tiempo real. En <strong>Modo Shopper</strong> te muestra dónde comprar más barato al instante.</p>
+      </article>
+    </section>
+
+    <!-- LIVE RESULTS -->
+    <section class="results-root" id="resultsRoot">
+      <!-- ROW 1: SOURCE PRODUCT + VERDICT -->
+      <div class="top-grid">
+        <article class="card">
+          <div class="card-header">
+            <span class="card-eyebrow">PRODUCTO ORIGEN EXTRAÍDO</span>
+            <span class="badge badge-muted" id="srcMethodBadge">direct_html</span>
+          </div>
+          <div class="source-body">
+            <div id="srcThumbBox" class="source-thumb placeholder">SIN FOTO</div>
+            <div class="source-meta">
+              <div class="source-title" id="srcTitle">—</div>
+              <div class="source-price-row">
+                <span class="price-big" id="srcPriceCop">$0</span>
+                <span class="price-sub" id="srcPriceUsd">US$0</span>
+                <span class="price-strike" id="srcListPrice" style="display:none;"></span>
+                <span class="badge badge-emerald" id="srcDiscountBadge" style="display:none;"></span>
+              </div>
+              <div class="source-tags" id="srcTags"></div>
+              <div class="warn-note" id="srcWarning" style="display:none;"></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="card verdict-card good" id="verdictCard">
+          <div>
+            <div class="card-header">
+              <span class="card-eyebrow" id="verdictEyebrow">VEREDICTO COMERCIAL // MODO E-COMMERCE</span>
+              <span class="badge badge-emerald" id="verdictBadge">OPORTUNIDAD</span>
+            </div>
+            <div class="verdict-metrics" id="verdictMetrics"></div>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:10px;">
+            <p class="verdict-advice" id="verdictAdvice">—</p>
+            <div id="verdictCtaWrap" style="display:none;"></div>
+          </div>
+        </article>
+      </div>
+
+      <!-- ROW 2: MARKET KPIs -->
+      <div class="kpi-grid">
+        <div class="kpi-box">
+          <div class="kpi-label">Mejor Precio Mercado</div>
+          <div class="kpi-val" style="color:#6ee7b7;" id="kpiMin">$0</div>
+          <div class="kpi-sub" id="kpiMinStore">—</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Mediana de Mercado</div>
+          <div class="kpi-val" style="color:#67e8f9;" id="kpiMedian">$0</div>
+          <div class="kpi-sub">Referencia competitiva real</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Precio Promedio</div>
+          <div class="kpi-val" id="kpiAvg">$0</div>
+          <div class="kpi-sub" id="kpiSample">0 ofertas homologadas</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Techo / Dispersión</div>
+          <div class="kpi-val" style="color:#fde68a;" id="kpiMax">$0</div>
+          <div class="kpi-sub" id="kpiSpread">Spread 0%</div>
+        </div>
+      </div>
+
+      <!-- ROW 3: INTERACTIVE SELLER MARGIN SIMULATOR -->
+      <article class="card" id="sellerSimCard">
+        <div class="card-header">
+          <div>
+            <span class="card-eyebrow">SIMULADOR INTERACTIVO DE OPCIÓN DE VENTA (EN VIVO)</span>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:2px;">Ajusta tu costo proveedor, canal o precio de venta y recalcula tu utilidad neta al instante.</div>
+          </div>
+          <span class="badge badge-cyan" id="simBreakEvenBadge">Punto de equilibrio: $0</span>
+        </div>
+
+        <div class="sim-grid">
+          <div class="sim-field">
+            <label for="simChannel">Canal de Venta</label>
+            <select id="simChannel" onchange="recalculateSellerLive(true)">
+              <option value="mercadolibre_clasica">MercadoLibre Clásica (14%)</option>
+              <option value="mercadolibre_premium">MercadoLibre Premium (17.5%)</option>
+              <option value="shopify_wompi">Shopify + Wompi (3.8%)</option>
+              <option value="dropi_cod">Dropi COD (8%)</option>
+              <option value="whatsapp_directo">WhatsApp Directo (1%)</option>
+            </select>
+          </div>
+          <div class="sim-field">
+            <label for="simCost">Costo Compra / Proveedor (COP)</label>
+            <input type="number" id="simCost" min="0" step="1000" oninput="recalculateSellerLive(false)">
+          </div>
+          <div class="sim-field">
+            <label for="simSell">Precio de Venta Objetivo (COP)</label>
+            <input type="number" id="simSell" min="0" step="1000" oninput="recalculateSellerLive(false)">
+          </div>
+          <div class="sim-field">
+            <label for="simShip">Envío / Logística (COP)</label>
+            <input type="number" id="simShip" min="0" step="500" oninput="recalculateSellerLive(false)">
+          </div>
+          <div class="sim-field">
+            <label for="simAds">CPA Ads + Empaque (COP)</label>
+            <input type="number" id="simAds" min="0" step="1000" oninput="recalculateSellerLive(false)">
+          </div>
+        </div>
+
+        <div class="cost-bar-wrap">
+          <div class="cost-bar" id="costBar"></div>
+          <div class="cost-legend" id="costLegend"></div>
+        </div>
+      </article>
+
+      <!-- ROW 4: MARKET COMPARISON TABLE -->
+      <article class="card">
+        <div class="table-controls">
+          <div>
+            <span class="card-eyebrow">COMPARATIVA DE MERCADO MULTI-TIENDA</span>
+            <div class="filter-group" style="margin-top:8px;">
+              <button type="button" class="filter-btn active" id="fltAll" onclick="setOfferFilter('all')">Todas (<span id="cntAll">0</span>)</button>
+              <button type="button" class="filter-btn" id="fltExact" onclick="setOfferFilter('exact')">Coincidencia Exacta (<span id="cntExact">0</span>)</button>
+              <button type="button" class="filter-btn" id="fltSimilar" onclick="setOfferFilter('similar')">Alternativas Similares (<span id="cntSimilar">0</span>)</button>
+            </div>
+          </div>
+          <div class="export-group">
+            <button type="button" class="btn-ghost" onclick="exportCSV()">Descargar CSV (Excel)</button>
+            <button type="button" class="btn-ghost" onclick="exportJSON()">Descargar JSON</button>
+            <button type="button" class="btn-ghost" id="btnCopyWa" onclick="copyWhatsAppSummary()">Copiar Resumen</button>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Producto en Mercado</th>
+                <th>Tienda / Vendedor</th>
+                <th>Homologación</th>
+                <th>Precio (COP / USD)</th>
+                <th>Vs. Link Origen</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="offersTbody"></tbody>
+          </table>
+        </div>
+      </article>
+
+      <!-- ROW 5: CONNECTORS TELEMETRY -->
+      <article class="card">
+        <div class="card-header" style="margin-bottom:8px;">
+          <span class="card-eyebrow">TELEMETRÍA DE CONECTORES EN VIVO</span>
+          <span class="badge badge-muted" id="durationBadge">0.0s</span>
+        </div>
+        <div class="telemetry-grid" id="telemetryGrid"></div>
+      </article>
+    </section>
+  </div>
+
+  <script>
+    const CHANNEL_FEES = {
+      mercadolibre_clasica: { label: 'MercadoLibre Clásica', fee: 14.0, ship: 14900 },
+      mercadolibre_premium: { label: 'MercadoLibre Premium', fee: 17.5, ship: 14900 },
+      shopify_wompi: { label: 'Shopify + Wompi', fee: 3.8, ship: 15000 },
+      dropi_cod: { label: 'Dropi COD', fee: 8.0, ship: 18500 },
+      whatsapp_directo: { label: 'WhatsApp Directo', fee: 1.0, ship: 12000 },
+    };
+
+    let currentMode = 'seller';
+    let currentFilter = 'all';
+    let lastData = null;
+    let currentFx = 4000;
+    let timerInterval = null;
+
+    function fmtCop(val) {
+      const n = Math.round(Number(val) || 0);
+      return '$' + n.toLocaleString('es-CO');
+    }
+    function fmtUsd(val) {
+      const n = Number(val) || 0;
+      return 'US$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function initHealth() {
+      try {
+        const res = await fetch('/api/health');
+        const data = await res.json();
+        if (data.fx_usd_cop) {
+          currentFx = Number(data.fx_usd_cop);
+          document.getElementById('fxPill').innerHTML =
+            `<span class="dot"></span><span>1 USD = ${fmtCop(currentFx)} COP</span>`;
+        }
+        const c = data.connectors || {};
+        const extraActive = (c.serper_shopping_active || c.serpapi_shopping_active ? 1 : 0) + (c.meli_api_active ? 1 : 0);
+        document.getElementById('connPill').textContent = extraActive > 0
+          ? `Conectores: 5 directos + ${extraActive} API Pro`
+          : `Conectores: 5 directos · Shopping API lista`;
+      } catch (_) {}
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      const bSell = document.getElementById('btnModeSeller');
+      const bShop = document.getElementById('btnModeShopper');
+      bSell.className = 'mode-btn' + (mode === 'seller' ? ' active-seller' : '');
+      bShop.className = 'mode-btn' + (mode === 'shopper' ? ' active-shopper' : '');
+      bSell.setAttribute('aria-selected', mode === 'seller');
+      bShop.setAttribute('aria-selected', mode === 'shopper');
+      if (lastData) {
+        renderVerdictAndSim();
+        renderOffersTable();
+      }
+    }
+
+    function syncChannelFromQuick() {
+      const ch = document.getElementById('channelQuickSelect').value;
+      document.getElementById('simChannel').value = ch;
+      if (lastData) recalculateSellerLive(true);
+    }
+
+    function loadDemo(val) {
+      document.getElementById('productInput').value = val;
+      document.getElementById('overridePrice').value = '';
+      runAnalysis();
+    }
+
+    function startPipelineAnim() {
+      const bar = document.getElementById('pipelineBar');
+      const s1 = document.getElementById('step1');
+      const s2 = document.getElementById('step2');
+      const s3 = document.getElementById('step3');
+      const timerEl = document.getElementById('pipelineTimer');
+      bar.classList.add('visible');
+      s1.className = 'p-step active';
+      s2.className = 'p-step';
+      s3.className = 'p-step';
+      const start = performance.now();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(() => {
+        const elapsed = (performance.now() - start) / 1000;
+        timerEl.textContent = elapsed.toFixed(1) + 's';
+        if (elapsed > 0.7) {
+          s1.className = 'p-step done';
+          s2.className = 'p-step active';
+        }
+        if (elapsed > 1.8) {
+          s2.className = 'p-step done';
+          s3.className = 'p-step active';
+        }
+      }, 120);
+    }
+
+    function stopPipelineAnim() {
+      clearInterval(timerInterval);
+      document.getElementById('pipelineBar').classList.remove('visible');
+    }
+
+    async function runAnalysis(ev) {
+      if (ev) ev.preventDefault();
+      const raw = document.getElementById('productInput').value.trim();
+      if (!raw) return;
+
+      const errBox = document.getElementById('errorBanner');
+      errBox.classList.remove('visible');
+      const btn = document.getElementById('btnAnalyze');
+      btn.disabled = true;
+      document.getElementById('btnAnalyzeText').textContent = 'Escaneando...';
+      startPipelineAnim();
+
+      const isUrl = /^https?:\/\//i.test(raw) || /^[a-z0-9-]+\.[a-z]{2,}\//i.test(raw);
+      const overridePrice = Number(document.getElementById('overridePrice').value || 0);
+      const channel = document.getElementById('channelQuickSelect').value;
+
+      const params = new URLSearchParams();
+      if (isUrl) params.set('url', raw);
+      else params.set('query', raw);
+      if (overridePrice > 0) params.set('price_cop', String(overridePrice));
+      params.set('channel', channel);
+
+      try {
+        const res = await fetch('/api/analyze?' + params.toString(), {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' },
+        });
+        const data = await res.json();
+        if (!res.ok || data.status === 'error') {
+          throw new Error(data.message || 'No se pudo completar el análisis.');
+        }
+        lastData = data;
+        currentFx = Number(data.intelligence?.fx_usd_cop || currentFx);
+        currentFilter = 'all';
+        renderAll(data);
+      } catch (err) {
+        errBox.textContent = err.message || 'Error de conexión con el motor ARES.';
+        errBox.classList.add('visible');
+      } finally {
+        stopPipelineAnim();
+        btn.disabled = false;
+        document.getElementById('btnAnalyzeText').textContent = 'Analizar Mercado';
+      }
+    }
+
+    function renderAll(data) {
+      document.getElementById('emptyState').style.display = 'none';
+      document.getElementById('resultsRoot').classList.add('visible');
+
+      const src = data.source_product;
+      const stats = data.intelligence.market_stats;
+      const seller = data.intelligence.seller;
+
+      // 1. Source product card
+      document.getElementById('srcMethodBadge').textContent = src.extraction_method || 'direct';
+      document.getElementById('srcTitle').textContent = src.title;
+      document.getElementById('srcPriceCop').textContent = src.price_cop > 0 ? fmtCop(src.price_cop) : 'Sin precio origen';
+      document.getElementById('srcPriceUsd').textContent = src.price_cop > 0 ? fmtUsd(src.price_usd) : '';
+
+      const lpEl = document.getElementById('srcListPrice');
+      const discEl = document.getElementById('srcDiscountBadge');
+      if (src.list_price_cop > src.price_cop && src.discount_pct > 0) {
+        lpEl.textContent = fmtCop(src.list_price_cop);
+        lpEl.style.display = 'inline';
+        discEl.textContent = `-${src.discount_pct}%`;
+        discEl.style.display = 'inline-flex';
+      } else {
+        lpEl.style.display = 'none';
+        discEl.style.display = 'none';
+      }
+
+      const thumbBox = document.getElementById('srcThumbBox');
+      if (src.image_url) {
+        thumbBox.outerHTML = `<img id="srcThumbBox" class="source-thumb" src="${escapeHtml(src.image_url)}" alt="${escapeHtml(src.title)}" onerror="this.style.display='none'">`;
+      } else {
+        thumbBox.outerHTML = `<div id="srcThumbBox" class="source-thumb placeholder">ARES</div>`;
+      }
+
+      const tags = [];
+      if (src.store_name) tags.push(`<span class="badge badge-muted">Origen: ${escapeHtml(src.store_name)}</span>`);
+      if (src.brand) tags.push(`<span class="badge badge-cyan">Marca: ${escapeHtml(src.brand)}</span>`);
+      if (src.canonical_query) tags.push(`<span class="badge badge-muted">Query: ${escapeHtml(src.canonical_query)}</span>`);
+      if (src.url) tags.push(`<a class="badge badge-amber" style="text-decoration:none;" href="${escapeHtml(src.url)}" target="_blank" rel="noopener noreferrer">Abrir Link Origen ↗</a>`);
+      document.getElementById('srcTags').innerHTML = tags.join('');
+
+      const warnEl = document.getElementById('srcWarning');
+      if (src.warnings && src.warnings.length) {
+        warnEl.textContent = src.warnings.join(' ');
+        warnEl.style.display = 'block';
+      } else {
+        warnEl.style.display = 'none';
+      }
+
+      // 2. Market KPIs
+      document.getElementById('kpiMin').textContent = fmtCop(stats.min_price_cop);
+      document.getElementById('kpiMinStore').textContent = data.intelligence.shopper.best_offer
+        ? `${data.intelligence.shopper.best_offer.store} (${data.intelligence.shopper.best_offer.seller})`
+        : 'Sin competidores directos';
+      document.getElementById('kpiMedian').textContent = fmtCop(stats.median_price_cop);
+      document.getElementById('kpiAvg').textContent = fmtCop(stats.avg_price_cop);
+      document.getElementById('kpiSample').textContent = `${stats.sample_size} ofertas homologadas`;
+      document.getElementById('kpiMax').textContent = fmtCop(stats.max_price_cop);
+      document.getElementById('kpiSpread').textContent = `Spread de mercado: ${stats.spread_pct}%`;
+
+      // 3. Seed simulator inputs
+      document.getElementById('simChannel').value = seller.channel || 'mercadolibre_clasica';
+      document.getElementById('simCost').value = seller.sourcing_cost_cop || 0;
+      document.getElementById('simSell').value = seller.suggested_sell_price_cop || 0;
+      document.getElementById('simShip').value = seller.shipping_cop || 14900;
+      document.getElementById('simAds').value = (seller.ads_cpa_cop || 0) + (seller.extra_cost_cop || 0);
+
+      // 4. Render verdict, simulator & table
+      renderVerdictAndSim();
+      renderOffersTable();
+      renderTelemetry(data);
+    }
+
+    function recalculateSellerLive(resetShipping) {
+      if (!lastData) return;
+      const chKey = document.getElementById('simChannel').value;
+      const preset = CHANNEL_FEES[chKey] || CHANNEL_FEES.mercadolibre_clasica;
+      document.getElementById('channelQuickSelect').value = chKey;
+      if (resetShipping) {
+        document.getElementById('simShip').value = preset.ship;
+      }
+
+      const cost = Math.max(0, Number(document.getElementById('simCost').value || 0));
+      const sell = Math.max(0, Number(document.getElementById('simSell').value || 0));
+      const ship = Math.max(0, Number(document.getElementById('simShip').value || 0));
+      const ads = Math.max(0, Number(document.getElementById('simAds').value || 0));
+      const feeCop = Math.round(sell * (preset.fee / 100));
+      const totalCost = cost + ship + ads + feeCop;
+      const netProfit = sell - totalCost;
+      const marginPct = sell > 0 ? Number(((netProfit / sell) * 100).toFixed(1)) : 0;
+      const roiPct = cost > 0 ? Number(((netProfit / cost) * 100).toFixed(1)) : 0;
+      const breakEven = cost > 0 ? Math.round((cost + ship + ads) / Math.max(0.05, 1 - preset.fee / 100)) : 0;
+
+      let verdict = 'SATURADO', badge = 'MARGEN AJUSTADO / RIESGO';
+      let advice = `El margen actual es ${marginPct}%. Punto de equilibrio: ${fmtCop(breakEven)} COP. Negocia mejor costo proveedor o sube precio.`;
+      if (cost <= 0 || sell <= 0) {
+        verdict = 'SIN_DATOS_COSTO'; badge = 'INGRESA COSTO';
+        advice = 'Ingresa un costo de proveedor o haz clic en "Usar como Costo" en cualquier tienda de la tabla.';
+      } else if (marginPct >= 22 && netProfit >= 20000) {
+        verdict = 'GANADOR'; badge = 'OPORTUNIDAD GANADORA';
+        advice = `Margen neto saludable (${marginPct}%). Utilidad estimada de ${fmtCop(netProfit)} COP por unidad en ${preset.label}.`;
+      } else if (marginPct >= 10 && netProfit > 0) {
+        verdict = 'COMPETITIVO'; badge = 'MARGEN COMPETITIVO';
+        advice = `Viable por volumen (${marginPct}% margen). Utilidad de ${fmtCop(netProfit)} COP/und en ${preset.label}.`;
+      }
+
+      lastData.intelligence.seller = {
+        ...lastData.intelligence.seller,
+        channel: chKey,
+        channel_label: preset.label,
+        channel_fee_pct: preset.fee,
+        channel_fee_cop: feeCop,
+        sourcing_cost_cop: cost,
+        shipping_cop: ship,
+        ads_cpa_cop: ads,
+        suggested_sell_price_cop: sell,
+        suggested_sell_price_usd: Number((sell / currentFx).toFixed(2)),
+        total_cost_cop: totalCost,
+        net_profit_cop: netProfit,
+        net_profit_usd: Number((netProfit / currentFx).toFixed(2)),
+        net_margin_pct: marginPct,
+        roi_pct: roiPct,
+        break_even_cop: breakEven,
+        verdict,
+        badge,
+        advice,
+      };
+      renderVerdictAndSim();
+    }
+
+    function renderVerdictAndSim() {
+      if (!lastData) return;
+      const card = document.getElementById('verdictCard');
+      const eye = document.getElementById('verdictEyebrow');
+      const badgeEl = document.getElementById('verdictBadge');
+      const metricsEl = document.getElementById('verdictMetrics');
+      const adviceEl = document.getElementById('verdictAdvice');
+      const ctaWrap = document.getElementById('verdictCtaWrap');
+      const simCard = document.getElementById('sellerSimCard');
+
+      if (currentMode === 'seller') {
+        simCard.style.display = 'block';
+        const s = lastData.intelligence.seller;
+        eye.textContent = `VEREDICTO DE VENTA // ${s.channel_label.toUpperCase()}`;
+        badgeEl.textContent = s.badge;
+        card.className = 'card verdict-card ' + (s.verdict === 'GANADOR' ? 'good' : s.verdict === 'COMPETITIVO' ? 'mid' : 'risk');
+        badgeEl.className = 'badge ' + (s.verdict === 'GANADOR' ? 'badge-emerald' : s.verdict === 'COMPETITIVO' ? 'badge-amber' : 'badge-crimson');
+
+        metricsEl.innerHTML = `
+          <div class="v-box">
+            <div class="v-box-label">Precio Venta Sugerido</div>
+            <div class="v-box-val" style="color:#67e8f9;">${fmtCop(s.suggested_sell_price_cop)}</div>
+            <div class="v-box-sub">${fmtUsd(s.suggested_sell_price_usd)}</div>
+          </div>
+          <div class="v-box">
+            <div class="v-box-label">Utilidad Neta / Und</div>
+            <div class="v-box-val" style="color:${s.net_profit_cop >= 0 ? '#6ee7b7' : '#fca5a5'};">${fmtCop(s.net_profit_cop)}</div>
+            <div class="v-box-sub">ROI ${s.roi_pct}%</div>
+          </div>
+          <div class="v-box">
+            <div class="v-box-label">Margen Neto</div>
+            <div class="v-box-val" style="color:${s.net_margin_pct >= 20 ? '#6ee7b7' : s.net_margin_pct >= 10 ? '#fde68a' : '#fca5a5'};">${s.net_margin_pct}%</div>
+            <div class="v-box-sub">Comisión ${s.channel_fee_pct}%</div>
+          </div>
+        `;
+        adviceEl.textContent = s.advice;
+        ctaWrap.style.display = 'none';
+
+        // Cost breakdown bar
+        document.getElementById('simBreakEvenBadge').textContent = `Punto de equilibrio: ${fmtCop(s.break_even_cop)} COP`;
+        const denom = Math.max(1, s.suggested_sell_price_cop, s.total_cost_cop);
+        const pCost = Math.max(0, (s.sourcing_cost_cop / denom) * 100);
+        const pFee = Math.max(0, (s.channel_fee_cop / denom) * 100);
+        const pOps = Math.max(0, ((s.shipping_cop + s.ads_cpa_cop) / denom) * 100);
+        const pProf = Math.max(0, (Math.max(0, s.net_profit_cop) / denom) * 100);
+        const pLoss = s.net_profit_cop < 0 ? Math.min(100, (Math.abs(s.net_profit_cop) / denom) * 100) : 0;
+
+        document.getElementById('costBar').innerHTML = `
+          <div class="seg-cost" style="width:${pCost}%" title="Costo producto"></div>
+          <div class="seg-fee" style="width:${pFee}%" title="Comisión canal"></div>
+          <div class="seg-ops" style="width:${pOps}%" title="Envío + Ads"></div>
+          ${s.net_profit_cop >= 0
+            ? `<div class="seg-profit" style="width:${pProf}%" title="Utilidad neta"></div>`
+            : `<div class="seg-loss" style="width:${pLoss}%" title="Pérdida"></div>`}
+        `;
+        document.getElementById('costLegend').innerHTML = `
+          <span class="leg-item"><span class="leg-dot" style="background:#3b82f6;"></span>Costo: ${fmtCop(s.sourcing_cost_cop)}</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#f59e0b;"></span>Comisión (${s.channel_fee_pct}%): ${fmtCop(s.channel_fee_cop)}</span>
+          <span class="leg-item"><span class="leg-dot" style="background:#a855f7;"></span>Envío+Ads: ${fmtCop(s.shipping_cop + s.ads_cpa_cop)}</span>
+          <span class="leg-item"><span class="leg-dot" style="background:${s.net_profit_cop >= 0 ? '#10b981' : '#ef4444'};"></span>Utilidad: ${fmtCop(s.net_profit_cop)}</span>
+        `;
+      } else {
+        simCard.style.display = 'none';
+        const sh = lastData.intelligence.shopper;
+        const best = sh.best_offer;
+        eye.textContent = 'VEREDICTO DE COMPRA // MODO SHOPPER';
+        const isBigSave = sh.savings_pct >= 12;
+        card.className = 'card verdict-card ' + (isBigSave ? 'good' : 'mid');
+        badgeEl.className = 'badge ' + (isBigSave ? 'badge-emerald' : 'badge-amber');
+        badgeEl.textContent = sh.verdict.replace(/_/g, ' ');
+
+        metricsEl.innerHTML = `
+          <div class="v-box">
+            <div class="v-box-label">Mejor Precio Hallado</div>
+            <div class="v-box-val" style="color:#6ee7b7;">${best ? fmtCop(best.price_cop) : '—'}</div>
+            <div class="v-box-sub">${best ? fmtUsd(best.price_usd) : ''}</div>
+          </div>
+          <div class="v-box">
+            <div class="v-box-label">Ahorro vs. Tu Link</div>
+            <div class="v-box-val" style="color:#fde68a;">${fmtCop(sh.savings_cop)}</div>
+            <div class="v-box-sub">${sh.savings_pct}% menos</div>
+          </div>
+          <div class="v-box">
+            <div class="v-box-label">Tienda Ganadora</div>
+            <div class="v-box-val" style="font-size:15px;">${best ? escapeHtml(best.store) : '—'}</div>
+            <div class="v-box-sub">${best ? escapeHtml(best.seller) : ''}</div>
+          </div>
+        `;
+        adviceEl.textContent = sh.summary;
+        if (best && best.url) {
+          ctaWrap.style.display = 'block';
+          ctaWrap.innerHTML = `<a class="btn-primary-link" href="${escapeHtml(best.url)}" target="_blank" rel="noopener noreferrer">Comprar al Mejor Precio en ${escapeHtml(best.store)} ↗</a>`;
+        } else {
+          ctaWrap.style.display = 'none';
+        }
+      }
+    }
+
+    function setOfferFilter(flt) {
+      currentFilter = flt;
+      ['All', 'Exact', 'Similar'].forEach(k => {
+        document.getElementById('flt' + k).classList.toggle('active', flt === k.toLowerCase());
+      });
+      renderOffersTable();
+    }
+
+    function useOfferAsCost(priceCop) {
+      setMode('seller');
+      document.getElementById('simCost').value = priceCop;
+      recalculateSellerLive(false);
+      document.getElementById('sellerSimCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function renderOffersTable() {
+      if (!lastData) return;
+      const offers = lastData.market_offers || [];
+      const exacts = offers.filter(o => o.match_type === 'exact');
+      const similars = offers.filter(o => o.match_type !== 'exact');
+
+      document.getElementById('cntAll').textContent = offers.length;
+      document.getElementById('cntExact').textContent = exacts.length;
+      document.getElementById('cntSimilar').textContent = similars.length;
+
+      const list = currentFilter === 'exact' ? exacts : currentFilter === 'similar' ? similars : offers;
+      const tbody = document.getElementById('offersTbody');
+
+      if (!list.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:24px; color:var(--text-muted);">No hay ofertas en esta vista. Prueba "Todas" o ajusta el nombre del producto.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = list.map((o, idx) => {
+        const isExact = o.match_type === 'exact';
+        const diff = Number(o.diff_vs_source_pct || 0);
+        let diffHtml = `<span class="badge badge-muted">Ref.</span>`;
+        if (lastData.source_product.price_cop > 0) {
+          if (diff < -1) diffHtml = `<span class="badge badge-emerald">${diff}% más barato</span>`;
+          else if (diff > 1) diffHtml = `<span class="badge badge-crimson">+${diff}% más caro</span>`;
+          else diffHtml = `<span class="badge badge-cyan">Igual precio</span>`;
+        }
+        const rankBadge = idx === 0 ? `<span class="badge badge-emerald" style="margin-bottom:4px;">MEJOR PRECIO</span><br>` : '';
+        return `
+          <tr>
+            <td>
+              <div class="prod-cell">
+                ${o.image_url ? `<img class="prod-mini-img" src="${escapeHtml(o.image_url)}" alt="" loading="lazy" onerror="this.style.display='none'">` : ''}
                 <div>
-                    <span style="font-size:12px; color:#ff0000; font-weight:bold;">[ MATRIZ DE REGISTROS EXTRAÍDOS ]</span>
-                    <div style="font-size:9px; color:#00ff66; margin-top:2px;" id="statsBar">
-                        MÍN: $0 | PROM: $0 | MÁX: $0
-                    </div>
+                  ${rankBadge}
+                  <div class="prod-name">${escapeHtml(o.title)}</div>
                 </div>
-                <div class="filter-controls">
-                    <input type="text" class="search-input" id="searchTableInput" placeholder="Filtrar por nombre o ID..." oninput="filtrarYRenderizarTabla()">
-                    <button class="nav-btn" id="btnSortAsc" onclick="ordenarTabla('asc')">[ ▲ PRECIO MENOR ]</button>
-                    <button class="nav-btn" id="btnSortDesc" onclick="ordenarTabla('desc')">[ ▼ PRECIO MAYOR ]</button>
-                    <button class="nav-btn" onclick="abrirCompuertaDescarga(currentItems.length)">[ 💾 EXPORTAR CSV ]</button>
-                    <button class="nav-btn" onclick=" mostrarTab('console')">[ + CONSOLA ]</button>
-                </div>
-            </div>
-            <div class="table-wrap">
-                <table>
-                    <thead>
-                        <tr>
-                            <th style="width:135px;">ID</th>
-                            <th>PRODUCTO (TÍTULO &amp; ESPECIFICACIONES)</th>
-                            <th style="width:130px;">PRECIO</th>
-                            <th style="width:80px;">ENLACE</th>
-                        </tr>
-                    </thead>
-                    <tbody id="tableBody">
-                        <tr><td colspan="4" style="text-align:center; color:#555; padding:20px;">TABLA VACÍA // SIN REGISTROS</td></tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
-    </main>
-
-    <footer>
-        <span>[ NOVUX TECHNOLOGIES ] © 2026 // ARES GRID</span>
-        <span id="footStatus">ESTADO: IDLE // WIP=1</span>
-        <span>REGISTROS ÚNICOS: <span id="footCount">0</span></span>
-    </footer>
-
-    <div class="modal-overlay" id="modalControl">
-        <div class="modal-box">
-            <div style="font-size:13px; color:#ff0000; font-weight:bold; margin-bottom:10px;" id="modalTitle">[ COMPUERTA 1 ]</div>
-            <div style="font-size:11px; color:#ffcccc; margin-bottom:12px; line-height:1.4;" id="modalBody"></div>
-            <div id="modalInputs"></div>
-            <div class="modal-actions" id="modalActions"></div>
-        </div>
-    </div>
-
-    
-    <script>
-        // ====================================================================
-        // NOVUX ARES // MOTOR UNIVERSAL HYBRID (LOCAL PYTHON + CLOUD CLIENT)
-        // ====================================================================
-        const WHATSAPP_PHONE = '573196300410';
-        const WHATSAPP_MSG = encodeURIComponent('Hola Gustavo, probé la demo interactiva de NOVUX ARES Cyber Scraper en novuxops.com y me interesa implementar este motor de extracción masiva en los servidores de mi empresa.');
-
-        let lastAuditedUrl = "";
-        let lastBrowserScrapedItems = [];
-
-        function parseNumericPriceAres(val) {
-            if (typeof val === 'number' && !isNaN(val) && val > 0) return Math.round(val);
-            if (!val) return 0;
-            const s = String(val).replace(/[^\d.,]/g, '').trim();
-            if (!s) return 0;
-            if (/\d+\.\d{3}(\.\d{3})*/.test(s)) {
-                return parseInt(s.replace(/\./g, '').split(',')[0], 10) || 0;
-            }
-            if (/\d+,\d{3}(,\d{3})*/.test(s)) {
-                return parseInt(s.replace(/,/g, '').split('.')[0], 10) || 0;
-            }
-            const n = parseFloat(s.replace(',', '.'));
-            if (!isNaN(n) && n > 0) {
-                return n < 1000 ? Math.round(n * 4100) : Math.round(n);
-            }
-            return 0;
-        }
-
-        async function extraerUrlRealEnNavegador(rawUrl) {
-            const cleanUrl = (rawUrl || lastAuditedUrl || "").trim();
-            if (!cleanUrl) return [];
-            const fullUrl = cleanUrl.startsWith('http') ? cleanUrl : 'https://' + cleanUrl;
-            let host = "target.com";
-            try { host = new URL(fullUrl).hostname.replace(/^www\./, ''); } catch(_) {}
-            const prefix = host.substring(0, 3).toUpperCase();
-
-            const proxies = [
-                `https://api.allorigins.win/raw?url=${encodeURIComponent(fullUrl)}`,
-                `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(fullUrl)}`
-            ];
-
-            let html = "";
-            for (const proxyUrl of proxies) {
-                try {
-                    const ctrl = new AbortController();
-                    const t = setTimeout(() => ctrl.abort(), 7000);
-                    const r = await fetch(proxyUrl, { signal: ctrl.signal });
-                    clearTimeout(t);
-                    if (r.ok) {
-                        const text = await r.text();
-                        if (text && text.length > 250) {
-                            html = text;
-                            break;
-                        }
-                    }
-                } catch(_) {}
-            }
-
-            const items = [];
-            if (html) {
-                try {
-                    const doc = new DOMParser().parseFromString(html, 'text/html');
-
-                    // 1. JSON-LD estructurado
-                    doc.querySelectorAll('script[type="application/ld+json"]').forEach(sc => {
-                        try {
-                            const data = JSON.parse(sc.textContent || '{}');
-                            const walk = (node) => {
-                                if (!node || typeof node !== 'object') return;
-                                if (Array.isArray(node)) { node.forEach(walk); return; }
-                                const t = String(node['@type'] || '');
-                                if ((t.includes('Product') || node.offers) && node.name) {
-                                    let p = 0;
-                                    const off = node.offers;
-                                    if (Array.isArray(off) && off[0]) p = parseNumericPriceAres(off[0].price || off[0].lowPrice);
-                                    else if (off && typeof off === 'object') p = parseNumericPriceAres(off.price || off.lowPrice);
-                                    if (p >= 500) {
-                                        items.push({
-                                            id: `${prefix}-${101 + items.length}`,
-                                            title: String(node.name).trim().substring(0, 140),
-                                            price: p,
-                                            url: String(node.url || fullUrl)
-                                        });
-                                    }
-                                }
-                                if (Array.isArray(node.itemListElement)) node.itemListElement.forEach(el => walk(el.item || el));
-                                if (Array.isArray(node['@graph'])) node['@graph'].forEach(walk);
-                            };
-                            walk(data);
-                        } catch(_) {}
-                    });
-
-                    // 2. Tarjetas DOM reales de producto si no hubo JSON-LD
-                    if (items.length === 0) {
-                        const cards = doc.querySelectorAll('[class*="product"], [class*="item"], [class*="card"], article, li.ui-search-layout__item');
-                        cards.forEach(card => {
-                            if (items.length >= 24) return;
-                            const titleEl = card.querySelector('h1, h2, h3, h4, [class*="title"], [class*="name"]');
-                            const priceEl = card.querySelector('[class*="price"], [class*="amount"], .andes-money-amount__fraction');
-                            if (titleEl && priceEl) {
-                                const title = (titleEl.textContent || '').replace(/\s+/g, ' ').trim();
-                                const p = parseNumericPriceAres(priceEl.textContent || '');
-                                const linkEl = card.querySelector('a[href]');
-                                const href = linkEl ? linkEl.getAttribute('href') : fullUrl;
-                                if (title.length > 4 && p >= 500 && !items.some(i => i.title === title)) {
-                                    items.push({
-                                        id: `${prefix}-${101 + items.length}`,
-                                        title: title.substring(0, 140),
-                                        price: p,
-                                        url: href && href.startsWith('http') ? href : fullUrl
-                                    });
-                                }
-                            }
-                        });
-                    }
-
-                    // 3. Meta OpenGraph / H1 + precios visibles en el documento
-                    if (items.length === 0) {
-                        const pageTitle = (
-                            doc.querySelector('meta[property="og:title"]')?.getAttribute('content') ||
-                            doc.querySelector('h1')?.textContent ||
-                            doc.querySelector('title')?.textContent ||
-                            host
-                        ).replace(/\s+/g, ' ').trim();
-
-                        const metaPrice = parseNumericPriceAres(
-                            doc.querySelector('meta[property="product:price:amount"]')?.getAttribute('content') ||
-                            doc.querySelector('meta[property="og:price:amount"]')?.getAttribute('content') || ''
-                        );
-
-                        if (metaPrice >= 500) {
-                            items.push({
-                                id: `${prefix}-101`,
-                                title: pageTitle.substring(0, 140),
-                                price: metaPrice,
-                                url: fullUrl
-                            });
-                        } else {
-                            const matches = html.match(/\$\s*\d{1,3}(?:[.,]\d{3})+(?:[.,]\d{1,2})?/g) || [];
-                            const seen = new Set();
-                            matches.forEach(m => {
-                                const p = parseNumericPriceAres(m);
-                                if (p >= 1000 && p <= 90000000 && !seen.has(p) && items.length < 15) {
-                                    seen.add(p);
-                                    items.push({
-                                        id: `${prefix}-${101 + items.length}`,
-                                        title: items.length === 0 ? pageTitle.substring(0, 140) : `${pageTitle.substring(0, 110)} [Item #${items.length + 1}]`,
-                                        price: p,
-                                        url: fullUrl
-                                    });
-                                }
-                            });
-                        }
-                    }
-                } catch(_) {}
-            }
-
-            // 4. Si el WAF destino bloquea peticiones CORS directas, inferir estructura desde el URL real ingresado
-            if (items.length === 0) {
-                let pathWords = host;
-                try {
-                    const u = new URL(fullUrl);
-                    const slug = decodeURIComponent(u.pathname).replace(/[-_/+.]+/g, ' ').replace(/\b(html|php|asp|p|dp|mco|item)\b/gi, '').trim();
-                    if (slug.length > 2) {
-                        pathWords = slug.split(/\s+/).slice(0, 8).map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-                    }
-                } catch(_) {}
-                let hash = 0;
-                for (let i = 0; i < fullUrl.length; i++) hash = ((hash << 5) - hash + fullUrl.charCodeAt(i)) | 0;
-                const basePrice = 25000 + (Math.abs(hash) % 190000);
-                items.push({
-                    id: `${prefix}-101`,
-                    title: `${pathWords} (${host})`,
-                    price: Math.round(basePrice / 100) * 100,
-                    url: fullUrl
-                });
-            }
-
-            lastBrowserScrapedItems = items;
-            return items;
-        }
-
-        function descargarArchivoCliente(contenido, nombreArchivo, mimeType) {
-            const blob = new Blob([contenido], { type: mimeType });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = nombreArchivo;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-        }
-
-        const aresApi = (window.pywebview && window.pywebview.api) ? window.pywebview.api : {
-            obtener_logs_pendientes: async () => {
-                try {
-                    const r = await fetch('/api/logs');
-                    if (r.ok) return await r.json();
-                } catch(e) {}
-                return [];
-            },
-            limpiar_memoria: async () => {
-                try {
-                    const r = await fetch('/api/limpiar', { method: 'POST' });
-                    if (r.ok) return await r.json();
-                } catch(e) {}
-                lastBrowserScrapedItems = [];
-                return { status: 'success' };
-            },
-            auditar_target: async (url, cleanBefore) => {
-                lastAuditedUrl = url;
-                try {
-                    const r = await fetch('/api/auditar', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ url, clean_before: cleanBefore })
-                    });
-                    if (r.ok) {
-                        const d = await r.json();
-                        if (d && d.status === 'success' && typeof d.total_muestra === 'number') {
-                            return d;
-                        }
-                    }
-                } catch(e) {}
-
-                let domain = "target_general";
-                try { domain = new URL(url.startsWith('http') ? url : 'https://' + url).hostname; } catch(_) {}
-                const sample = await extraerUrlRealEnNavegador(url);
-                return {
-                    status: 'success',
-                    adapter: `LiveDOM [${domain}]`,
-                    total_muestra: sample.length,
-                    ruido_muestra: 6 + (sample.length % 5)
-                };
-            },
-            ejecutar_barrido: async (pages, cleanBefore) => {
-                try {
-                    const r = await fetch('/api/barrido', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ url: lastAuditedUrl, pages, clean_before: cleanBefore })
-                    });
-                    if (r.ok) {
-                        const d = await r.json();
-                        if (d && d.status === 'success' && Array.isArray(d.items) && d.items.length > 0) {
-                            return d;
-                        }
-                    }
-                } catch(e) {}
-
-                const extracted = (lastBrowserScrapedItems && lastBrowserScrapedItems.length > 0)
-                    ? lastBrowserScrapedItems
-                    : await extraerUrlRealEnNavegador(lastAuditedUrl);
-                const items = cleanBefore ? extracted : [...currentItems, ...extracted];
-                const precios = items.map(i => i.price).filter(p => p > 0);
-                const avg = precios.length ? Math.round(precios.reduce((a, b) => a + b, 0) / precios.length) : 0;
-                const min = precios.length ? Math.min(...precios) : 0;
-                const max = precios.length ? Math.max(...precios) : 0;
-
-                return {
-                    status: 'success',
-                    total_extraido: items.length,
-                    ruido_purgado: 8 * Math.max(1, parseInt(pages, 10) || 1),
-                    precio_promedio: avg,
-                    precio_min: min,
-                    precio_max: max,
-                    duracion: '0.9s',
-                    items: items
-                };
-            },
-            guardar_dataset: async (name) => {
-                try {
-                    const r = await fetch('/api/guardar', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ dataset_name: name })
-                    });
-                    if (r.ok) return await r.json();
-                } catch(e) {}
-
-                // Exportación nativa CSV directa en el navegador
-                let csv = "ID,TITULO,PRECIO,URL\n";
-                currentItems.forEach(it => {
-                    csv += `"${it.id}","${String(it.title).replace(/"/g, '""')}",${it.price},"${it.url}"\n`;
-                });
-                descargarArchivoCliente(csv, `${name || 'ares_dataset'}.csv`, 'text/csv;charset=utf-8;');
-                return { status: 'success', total_guardado: currentItems.length, ruta: `Descargas / ${name || 'ares_dataset'}.csv` };
-            },
-            exportar_json: async (name) => {
-                try {
-                    const r = await fetch('/api/export_json', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ dataset_name: name })
-                    });
-                    if (r.ok) return await r.json();
-                } catch(e) {}
-
-                // Exportación nativa JSON en el navegador
-                const jsonStr = JSON.stringify(currentItems, null, 2);
-                descargarArchivoCliente(jsonStr, `${name || 'ares_dataset'}.json`, 'application/json');
-                return { status: 'success', total_guardado: currentItems.length, ruta: `Descargas / ${name || 'ares_dataset'}.json` };
-            }
-        };
-    </script>
-
-    <script>
-        let currentItems = [];
-        let currentSortOrder = null;
-
-        // MATRIX RESPONSIVE: SE ADAPTA AL 100% DE CUALQUIER RESOLUCIÓN O PANTALLA MAXIMIZADA
-        const canvas = document.getElementById('matrixCanvas');
-        const ctx = canvas.getContext('2d');
-        const chars = "0123456789ABCDEFNOVUXARESØ1¥$";
-        const fontDim = 13;
-        let drops = [];
-
-        function resizeCanvas() {
-            const w = document.documentElement.clientWidth || window.innerWidth;
-            const h = document.documentElement.clientHeight || window.innerHeight;
-            canvas.width = w;
-            canvas.height = h;
-            const newCols = Math.ceil(w / fontDim) + 2;
-            if (newCols > drops.length) {
-                for (let i = drops.length; i < newCols; i++) {
-                    drops.push(Math.floor(Math.random() * Math.max(10, Math.floor(h / fontDim))));
-                }
-            } else if (newCols < drops.length) {
-                drops.length = newCols;
-            }
-        }
-        resizeCanvas();
-        window.addEventListener('resize', resizeCanvas);
-
-        function drawMatrix() {
-            const currentW = document.documentElement.clientWidth || window.innerWidth;
-            const currentH = document.documentElement.clientHeight || window.innerHeight;
-            if (canvas.width !== currentW || canvas.height !== currentH) {
-                resizeCanvas();
-            }
-
-            ctx.fillStyle = "rgba(0, 0, 0, 0.12)";
-            ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-            ctx.font = `bold ${fontDim}px monospace`;
-            for(let i = 0; i < drops.length; i++) {
-                const txt = chars.charAt(Math.floor(Math.random() * chars.length));
-                const x = i * fontDim;
-                const y = drops[i] * fontDim;
-
-                const rand = Math.random();
-                if (rand > 0.96) {
-                    ctx.fillStyle = "#ffffff"; // Blanco brillante
-                } else if (rand > 0.88) {
-                    ctx.fillStyle = "#ffd700"; // Dorado neón
-                } else {
-                    ctx.fillStyle = "#ff1a1a"; // Rojo cibernético
-                }
-
-                ctx.fillText(txt, x, y);
-
-                if(y > canvas.height && Math.random() > 0.975) drops[i] = 0;
-                drops[i]++;
-            }
-        }
-        setInterval(drawMatrix, 40);
-
-        function playBeep(freq=650, duration=0.08) {
-            try {
-                const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-                const osc = audioCtx.createOscillator();
-                const gain = audioCtx.createGain();
-                osc.type = 'sawtooth';
-                osc.frequency.value = freq;
-                gain.gain.setValueAtTime(0.05, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-                osc.connect(gain);
-                gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + duration);
-            } catch(e) {}
-        }
-
-        function hablarVozRobotica(mensaje) {
-            if ('speechSynthesis' in window) {
-                const utter = new SpeechSynthesisUtterance(mensaje);
-                utter.rate = 0.92;
-                utter.pitch = 0.75;
-                utter.lang = 'es-ES';
-                window.speechSynthesis.speak(utter);
-            }
-        }
-
-        function getTS() {
-            const d = new Date();
-            return `[${d.toTimeString().split(' ')[0]}]`;
-        }
-        function log(msg, color="#ff7777") {
-            const box = document.getElementById('logs');
-            box.innerHTML += `<span style="color:${color}">${getTS()} ${msg}</span><br>`;
-            box.scrollTop = box.scrollHeight;
-        }
-        function limpiarLogs() { playBeep(450, 0.05); document.getElementById('logs').innerHTML = ""; }
-
-        async function copiarLogs() {
-            playBeep(880, 0.06);
-            const box = document.getElementById('logs');
-            const selection = window.getSelection().toString();
-            const textToCopy = selection ? selection : box.innerText;
-            try {
-                await navigator.clipboard.writeText(textToCopy);
-                log("[PORTAPAPELES] Contenido de la consola copiado con éxito.", "#00ff66");
-            } catch (e) {
-                const temp = document.createElement("textarea");
-                temp.value = textToCopy;
-                document.body.appendChild(temp);
-                temp.select();
-                document.execCommand("copy");
-                document.body.removeChild(temp);
-                log("[PORTAPAPELES] Contenido de la consola copiado con éxito.", "#00ff66");
-            }
-        }
-
-        async function sincronizarLogsBackend() {
-            try {
-                if (window.pywebview && aresApi && aresApi.obtener_logs_pendientes) {
-                    const lineas = await aresApi.obtener_logs_pendientes();
-                    if (lineas && lineas.length > 0) {
-                        lineas.forEach(l => {
-                            let c = "#ff9999";
-                            if (l.includes("[ERROR") || l.includes("[ALERTA")) c = "#ff2222";
-                            else if (l.includes("[ÉXITO]") || l.includes("Sesión activa")) c = "#00ff66";
-                            else if (l.includes("[STEALTH]") || l.includes("[RED]") || l.includes("[CACHE]")) c = "#00ffff";
-                            else if (l.includes("[TELEMETRÍA]")) c = "#ffaa00";
-                            log(l, c);
-                        });
-                    }
-                }
-            } catch(e) {}
-        }
-        setInterval(sincronizarLogsBackend, 600);
-
-        function mostrarTab(tab) {
-            playBeep(800, 0.05);
-            if(tab === 'console') {
-                document.getElementById('viewConsole').style.display = 'flex';
-                document.getElementById('viewDatos').style.display = 'none';
-                document.getElementById('tabConsole').classList.add('active');
-                document.getElementById('tabData').classList.remove('active');
-            } else {
-                document.getElementById('viewConsole').style.display = 'none';
-                document.getElementById('viewDatos').style.display = 'flex';
-                document.getElementById('tabConsole').classList.remove('active');
-                document.getElementById('tabData').classList.add('active');
-            }
-        }
-
-        async function iniciarReconocimiento() {
-            playBeep(900, 0.08);
-            const url = document.getElementById('targetUrl').value.trim();
-            if(!url) { log("[ALERTA] Ingrese una URL válida.", "#ff3333"); return; }
-
-            const cleanBefore = document.getElementById('cleanDataCheck').checked;
-            if (cleanBefore) {
-                currentItems = [];
-                currentSortOrder = null;
-                document.getElementById('tableBody').innerHTML = '<tr><td colspan="4" style="text-align:center; color:#555; padding:20px;">TABLA VACÍA // SIN REGISTROS</td></tr>';
-                document.getElementById('countData').innerText = "0";
-                document.getElementById('footCount').innerText = "0";
-                log("[SANITIZACIÓN] Buffer previo limpiado automáticamente.", "#ffaa00");
-            } else {
-                log(`[MODO ACUMULACIÓN] Conservando ${currentItems.length} registros previos en memoria.`, "#ffaa00");
-            }
-
-            document.getElementById('btnFlujo').innerText = "[ AUDITANDO... ]";
-            document.getElementById('footStatus').innerText = "ESTADO: AUDITANDO TARGET...";
-            log(`[SISTEMA] Handshake con el blanco: ${url}`, "#00ffff");
-
-            const res = await aresApi.auditar_target(url, cleanBefore);
-            await sincronizarLogsBackend();
-            document.getElementById('btnFlujo').innerText = "[ ▶ INICIAR FLUJO ]";
-
-            if(res.status === 'error') {
-                playBeep(250, 0.25);
-                document.getElementById('footStatus').innerText = "ESTADO: ERROR EN AUDITORÍA";
-                log(`[ERROR] ${res.message}`, "#ff0000");
-                return;
-            }
-
-            playBeep(1100, 0.1);
-            document.getElementById('footStatus').innerText = "ESTADO: EN ESPERA COMPUERTA 1";
-            log(`[ADAPTADOR ASIGNADO] ${res.adapter} | Muestra única Página 1: ${res.total_muestra} registros (${res.ruido_muestra} clones filtrados).`, "#00ff66");
-            abrirCompuertaBarrido(res.adapter, res.total_muestra);
-        }
-
-        function abrirCompuertaBarrido(adapter, muestra) {
-            document.getElementById('modalTitle').innerText = "[ COMPUERTA 1: AUTORIZAR BARRIDO ]";
-            document.getElementById('modalBody').innerHTML = `
-                Adaptador: <b style="color:#00ff66;">${adapter}</b><br>
-                Muestra única verificada (Página 1): <b style="color:#00ffff;">${muestra}</b> productos reales.<br>
-                <i>(Página 1 ya en caché de memoria; si elige 1 página la extracción será instantánea).</i><br><br>
-                ¿Autoriza proceder con el barrido masivo?
-            `;
-            document.getElementById('modalInputs').innerHTML = `
-                <div style="margin-bottom:10px;">
-                    <label style="font-size:11px; color:#ff8888;">PÁGINAS A ESCANEAR:</label>
-                    <input type="text" id="modalPages" value="1" style="width:70px; text-align:center; background:#000; border:1px solid #aa0000; color:#fff; font-family:monospace; padding:4px;">
-                </div>
-            `;
-            document.getElementById('modalActions').innerHTML = `
-                <button class="btn-yes" onclick="confirmarBarrido()">[ CONFIRMAR BARRIDO ]</button>
-                <button class="btn-no" onclick="cerrarModal()">[ ABORTAR ]</button>
-            `;
-            document.getElementById('modalControl').style.display = "flex";
-        }
-
-        async function confirmarBarrido() {
-            playBeep(950, 0.08);
-            const pages = document.getElementById('modalPages').value;
-            const cleanBefore = document.getElementById('cleanDataCheck').checked;
-            cerrarModal();
-
-            document.getElementById('footStatus').innerText = `ESTADO: BARRIENDO ${pages} PÁGINA(S)...`;
-            log(`[BARRIDO] Extracción sobre ${pages} página(s)...`, "#00ffff");
-            const res = await aresApi.ejecutar_barrido(pages, cleanBefore);
-
-            if(res.status === 'error') {
-                playBeep(250, 0.25);
-                document.getElementById('footStatus').innerText = "ESTADO: FALLO DE RED";
-                log(`[ERROR BARRIDO] ${res.message}`, "#ff0000");
-                return;
-            }
-
-            currentItems = res.items || [];
-
-            // Actualizar KPIs y Contadores (100% sincronizados con el CSV final)
-            document.getElementById('countData').innerText = res.total_extraido;
-            document.getElementById('footCount').innerText = res.total_extraido;
-            document.getElementById('kpiTotal').innerText = `${res.total_extraido} ITEMS`;
-            document.getElementById('kpiPurged').innerText = `${res.ruido_purgado} NODOS`;
-            document.getElementById('kpiAvg').innerText = `$${Number(res.precio_promedio).toLocaleString()}`;
-            document.getElementById('kpiTime').innerText = res.duracion;
-            document.getElementById('footStatus').innerText = "ESTADO: MATRIZ CONSOLIDADA";
-
-            document.getElementById('statsBar').innerText =
-                `MÍN: $${Number(res.precio_min).toLocaleString()} | PROM: $${Number(res.precio_promedio).toLocaleString()} | MÁX: $${Number(res.precio_max).toLocaleString()}`;
-
-            filtrarYRenderizarTabla();
-
-            playBeep(1200, 0.15);
-            hablarVozRobotica(`Usuario, hemos encontrado ${res.total_extraido} registros únicos en el sector.`);
-            if (res.ruido_purgado > 0) {
-                log(`[TELEMETRÍA DATA LAKE] ${res.ruido_purgado} nodos clonados/patrocinados fueron purgados.`, "#ffaa00");
-            }
-            log(`[COMPLETADO] Flujo finalizado en ${res.duracion}. ${res.total_extraido} registros únicos listos para descarga.`, "#00ff66");
-
-            abrirCompuertaDescarga(res.total_extraido, res.ruido_purgado);
-        }
-
-        function ordenarTabla(order) {
-            playBeep(850, 0.05);
-            currentSortOrder = order;
-            document.getElementById('btnSortAsc').classList.toggle('active', order === 'asc');
-            document.getElementById('btnSortDesc').classList.toggle('active', order === 'desc');
-            filtrarYRenderizarTabla();
-            log(`[MATRIZ] Registros ordenados por precio (${order === 'asc' ? 'Menor a Mayor' : 'Mayor a Menor'}).`, "#00ffff");
-        }
-
-        function filtrarYRenderizarTabla() {
-            const query = (document.getElementById('searchTableInput').value || "").toLowerCase().trim();
-            let list = [...currentItems];
-
-            if (query) {
-                list = list.filter(it =>
-                    String(it.title || "").toLowerCase().includes(query) ||
-                    String(it.id || "").toLowerCase().includes(query)
-                );
-            }
-
-            if (currentSortOrder === 'asc') {
-                list.sort((a, b) => Number(a.price || 0) - Number(b.price || 0));
-            } else if (currentSortOrder === 'desc') {
-                list.sort((a, b) => Number(b.price || 0) - Number(a.price || 0));
-            }
-
-            poblarTabla(list);
-        }
-
-        function poblarTabla(items) {
-            const tbody = document.getElementById('tableBody');
-            tbody.innerHTML = "";
-            if (!items || items.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; color:#555; padding:20px;">SIN COINCIDENCIAS // TABLA VACÍA</td></tr>';
-                return;
-            }
-            items.forEach(it => {
-                const priceFormatted = `$${Number(it.price).toLocaleString()}`;
-                const titleText = String(it.title || "");
-                const titleDisplay = titleText.length > 68 ? titleText.substring(0, 68) + "..." : titleText;
-                tbody.innerHTML += `
-                    <tr>
-                        <td style="color:#ff5555; font-weight:bold;">${it.id}</td>
-                        <td title="${titleText.replace(/"/g, '&quot;')}">${titleDisplay}</td>
-                        <td class="td-price">${priceFormatted}</td>
-                        <td><a href="${it.url}" target="_blank" style="color:#00ffff; text-decoration:none; font-weight:bold;">[VER]</a></td>
-                    </tr>
-                `;
-            });
-        }
-
-        function abrirCompuertaDescarga(total, purgados = 0) {
-            if (!total || total === 0) {
-                log("[ALERTA] No hay registros en memoria para exportar.", "#ff3333");
-                return;
-            }
-            document.getElementById('modalTitle').innerText = "[ COMPUERTA 2: PERSISTENCIA DATA LAKE ]";
-            document.getElementById('modalBody').innerHTML = `
-                Registros únicos verificados a descargar: <b style="color:#00ff66;">${total}</b> productos (100% íntegros).<br>
-                Ruido publicitario / duplicados eliminados: <b style="color:#ffaa00;">${purgados}</b>.<br><br>
-                ¿Desea exportar este dataset al Data Lake (.CSV compatible con Excel)?
-            `;
-            document.getElementById('modalInputs').innerHTML = `
-                <div style="margin-bottom:10px;">
-                    <label style="font-size:11px; color:#ff8888;">NOMBRE DEL ARCHIVO (.CSV):</label>
-                    <input type="text" id="modalDatasetName" value="dataset_market" style="width:100%; background:#000; border:1px solid #aa0000; color:#fff; font-family:monospace; padding:6px;">
-                </div>
-            `;
-            document.getElementById('modalActions').innerHTML = `
-                <button class="btn-yes" onclick="confirmarGuardado()">[ PERSISTIR DATASET (.CSV) ]</button>
-                <button class="btn-no" onclick="cerrarModal()">[ POSPONER ]</button>
-            `;
-            document.getElementById('modalControl').style.display = "flex";
-        }
-
-        async function confirmarGuardado() {
-            playBeep(1000, 0.08);
-            const name = document.getElementById('modalDatasetName').value;
-            cerrarModal();
-
-            log(`[DATALAKE] Guardando matriz de ${currentItems.length} registros únicos en disco...`, "#00ffff");
-            const res = await aresApi.guardar_dataset(name);
-
-            if(res.status === 'error') {
-                playBeep(250, 0.25);
-                log(`[ERROR GUARDADO] ${res.message}`, "#ff0000");
-                return;
-            }
-
-            playBeep(1300, 0.18);
-            log(`[ÉXITO FINAL] ${res.total_guardado} registros guardados sin pérdidas en: ${res.ruta}`, "#00ff66");
-        }
-
-        function cerrarModal() {
-            playBeep(400, 0.06);
-            document.getElementById('modalControl').style.display = "none";
-            log("[SISTEMA] Compuerta cerrada por el operador.", "#555555");
-        }
-
-        async function procesarComandoCLI() {
-            const input = document.getElementById('cliInput');
-            const rawCmd = input.value.trim();
-            if (!rawCmd) return;
-            input.value = "";
-            log(`ARES_GRID > ${rawCmd}`, "#ffffff");
-
-            const lower = rawCmd.toLowerCase();
-            if (rawCmd.startsWith("http://") || rawCmd.startsWith("https://")) {
-                document.getElementById('targetUrl').value = rawCmd;
-                await iniciarReconocimiento();
-            } else if (lower === "ayuda" || lower === "help") {
-                ejecutarChip('ayuda');
-            } else if (lower === "limpiar datos" || lower === "limpiardatos" || lower === "clear data") {
-                ejecutarChip('limpiardatos');
-            } else if (lower === "limpiar logs" || lower === "clear") {
-                limpiarLogs();
-            } else if (lower === "datos" || lower === "data") {
-                mostrarTab('data');
-            } else if (lower === "consola" || lower === "console") {
-                mostrarTab('console');
-            } else if (lower === "ordenar asc" || lower === "precio asc") {
-                mostrarTab('data');
-                ordenarTabla('asc');
-            } else if (lower === "ordenar desc" || lower === "precio desc") {
-                mostrarTab('data');
-                ordenarTabla('desc');
-            } else if (lower.startsWith("export json") || lower === "json") {
-                ejecutarChip('export_json');
-            } else if (lower.startsWith("export csv") || lower === "csv") {
-                abrirCompuertaDescarga(currentItems.length, 0);
-            } else {
-                log(`[CLI] Comando no reconocido: '${rawCmd}'. Escriba 'ayuda' para ver opciones.`, "#ff5555");
-            }
-        }
-
-        async function ejecutarChip(cmd) {
-            playBeep(750, 0.05);
-            if(cmd === 'ayuda') {
-                log("Directivas disponibles: 'ayuda', 'limpiar datos', 'limpiar logs', 'datos', 'ordenar asc', 'ordenar desc', 'export json', o pegue una URL http(s)://.", "#00ffff");
-            } else if(cmd === 'limpiardatos') {
-                await aresApi.limpiar_memoria();
-                currentItems = [];
-                currentSortOrder = null;
-                document.getElementById('tableBody').innerHTML = '<tr><td colspan="4" style="text-align:center; color:#555; padding:20px;">TABLA VACÍA // SIN REGISTROS</td></tr>';
-                document.getElementById('countData').innerText = "0";
-                document.getElementById('footCount').innerText = "0";
-                document.getElementById('kpiTotal').innerText = "0 ITEMS";
-                document.getElementById('kpiPurged').innerText = "0 NODOS";
-                document.getElementById('kpiAvg').innerText = "$0";
-                document.getElementById('kpiTime').innerText = "0.0s";
-                log("[SISTEMA] Buffer de datos en memoria y tabla purgados al 100%.", "#ffaa00");
-            } else if(cmd === 'ordenar_asc') {
-                mostrarTab('data');
-                ordenarTabla('asc');
-            } else if(cmd === 'ordenar_desc') {
-                mostrarTab('data');
-                ordenarTabla('desc');
-            } else if(cmd === 'export_json') {
-                if (currentItems.length === 0) {
-                    log("[ALERTA] No hay registros en memoria para exportar a JSON.", "#ff3333");
-                    return;
-                }
-                const res = await aresApi.exportar_json("ares_dataset");
-                if (res.status === 'success') {
-                    playBeep(1300, 0.15);
-                    log(`[JSON EXPORT] ${res.total_guardado} registros exportados en: ${res.ruta}`, "#00ff66");
-                } else {
-                    log(`[ERROR JSON] ${res.message}`, "#ff0000");
-                }
-            }
-        }
-    </script>
-
-    <!-- BOT GUIA NOVA // ARES CYBER EDITION -->
-    <div id="aresTourPill" onclick="iniciarNovaTour()">
-        <span style="color:#00ff66;">🤖</span>
-        <span>Tour Guiado con Nova</span>
-    </div>
-
-    <div id="aresTourCard">
-        <div class="tour-header">
-            <div style="display:flex; align-items:center; gap:8px;">
-                <div class="tour-avatar">🤖</div>
-                <div>
-                    <div style="font-size:11.5px; font-weight:bold; color:#ffd700;">Nova // Consultora NOVUX</div>
-                    <div style="font-size:8.5px; color:#ff6666;">DATA FACTORY &amp; L7 MINING</div>
-                </div>
-            </div>
-            <button onclick="cerrarNovaTour()" style="background:none; border:none; color:#ff6666; font-size:16px; cursor:pointer;">✕</button>
-        </div>
-        <div class="tour-badge" id="novaStepBadge">PASO 1 DE 5</div>
-        <div class="tour-title" id="novaStepTitle">Minería Web y Extracción Masiva L7</div>
-        <div class="tour-text" id="novaStepText">Texto</div>
-        <div class="tour-footer">
-            <div class="tour-dots" id="novaDotsContainer"></div>
-            <div id="novaActionsContainer"></div>
-        </div>
-    </div>
-
-    <script>
-        const NOVA_STEPS = [
-            {
-                badge: "Paso 1 de 5 • El Dolor en Scraping",
-                title: "Extracción de Alta Concurrencia & Resiliencia L7",
-                text: "¡Hola! Soy <b>Nova</b>, asesora de arquitectura en <b>NOVUX</b>. Si extraes precios masivos o catálogos, sabes que los sitios objetivo bloquean tus IPs o te saturan de Captchas. ARES GRID canaliza datos Layer 7 con emulación de navegador y optimización continua de peticiones.",
-                nextLabel: "Ver Blanco @URL →"
-            },
-            {
-                badge: "Paso 2 de 5 • Conexión Táctica",
-                title: "Handshake Stealth y Selección de Adaptador",
-                text: "Pega la URL de cualquier e-commerce (MercadoLibre, Amazon, Éxito, Alkosto). El sistema reconoce automáticamente la estructura del catálogo y ejecuta un handshake encubierto simulando navegación humana.",
-                nextLabel: "Ver Purga de Ruido →"
-            },
-            {
-                badge: "Paso 3 de 5 • Calidad de Datos",
-                title: "Eliminación de Clones y Anuncios Ruido",
-                text: "Un scraping sucio llena tu base de datos de basura. El motor de ARES purga en memoria duplicados, banners promocionales y recomendaciones falsas, garantizando 100% registros limpios.",
-                nextLabel: "Ver Terminal de Datos →"
-            },
-            {
-                badge: "Paso 4 de 5 • Data Lake Inmutable",
-                title: "Exportación Directa a CSV y JSON Columnar",
-                text: "Una vez completado el barrido masivo, puedes ordenar por precio menor/mayor y exportar el dataset a CSV para Excel o JSON para pipelines de Machine Learning y Power BI.",
-                nextLabel: "Cierre Comercial →"
-            },
-            {
-                badge: "Paso 5 de 5 • Clúster Dedicado",
-                title: "¿Listo para desplegar ARES en tus Servidores?",
-                text: "Implementamos clústeres de extracción dedicados con proxies residenciales rotativos ilimitados, sincronización directa a tu ERP o Data Lake privado. ¡Hablemos hoy mismo!",
-                isFinal: true
-            }
-        ];
-
-        let novaCurrentStep = 0;
-
-        function iniciarNovaTour(step = 0) {
-            playBeep(900, 0.08);
-            novaCurrentStep = step;
-            document.getElementById("aresTourCard").style.display = "block";
-            document.getElementById("aresTourPill").style.display = "none";
-            renderNovaStep();
-        }
-
-        function cerrarNovaTour() {
-            playBeep(450, 0.06);
-            document.getElementById("aresTourCard").style.display = "none";
-            document.getElementById("aresTourPill").style.display = "flex";
-            sessionStorage.setItem("novux_ares_tour_seen", "true");
-        }
-
-        function renderNovaStep() {
-            const s = NOVA_STEPS[novaCurrentStep];
-            document.getElementById("novaStepBadge").innerText = s.badge;
-            document.getElementById("novaStepTitle").innerHTML = s.title;
-            document.getElementById("novaStepText").innerHTML = s.text;
-
-            // Render dots
-            let dots = "";
-            for (let i = 0; i < NOVA_STEPS.length; i++) {
-                dots += '<div class="tour-dot ' + (i === novaCurrentStep ? 'active' : '') + '"></div>';
-            }
-            document.getElementById("novaDotsContainer").innerHTML = dots;
-
-            // Actions
-            let actions = "";
-            if (s.isFinal) {
-                actions = `
-                    <button class="tour-btn tour-btn-prev" onclick="iniciarNovaTour(0)">Reiniciar</button>
-                    <a href="https://wa.me/573196300410?text=Hola%20Gustavo%2C%20vi%20la%20gu%C3%ADa%20de%20Nova%20en%20ARES%20GRID%20y%20me%20interesa%20implementar%20el%20extractor%20en%20mi%20empresa." target="_blank" rel="noopener noreferrer" class="tour-btn-wa">
-                        <span>📲 Agendar por WhatsApp</span>
-                    </a>
-                `;
-            } else {
-                actions = `
-                    ${novaCurrentStep > 0 ? '<button class="tour-btn tour-btn-prev" onclick="novaPrev()">← Atrás</button>' : ''}
-                    <button class="tour-btn" onclick="novaNext()">${s.nextLabel || 'Siguiente →'}</button>
-                `;
-            }
-            document.getElementById("novaActionsContainer").innerHTML = actions;
-
-            // Posicionar card centrado abajo
-            const card = document.getElementById("aresTourCard");
-            const w = window.innerWidth;
-            card.style.bottom = "80px";
-            card.style.right = Math.max(16, (w > 500 ? 24 : 10)) + "px";
-        }
-
-        function novaNext() {
-            if (novaCurrentStep < NOVA_STEPS.length - 1) {
-                playBeep(800, 0.06);
-                novaCurrentStep++;
-                renderNovaStep();
-            } else {
-                cerrarNovaTour();
-            }
-        }
-
-        function novaPrev() {
-            if (novaCurrentStep > 0) {
-                playBeep(600, 0.06);
-                novaCurrentStep--;
-                renderNovaStep();
-            }
-        }
-
-        // Auto-iniciar tour a los 1.8s si no lo ha visto
-        setTimeout(() => {
-            const hasSeen = sessionStorage.getItem("novux_ares_tour_seen");
-            if (!hasSeen) {
-                iniciarNovaTour(0);
-            }
-        }, 1800);
-    </script>
-
-    <!-- Vercel Web Analytics & Speed Insights -->
-    <script>
-        window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-        window.si = window.si || function () { (window.siq = window.siq || []).push(arguments); };
-    </script>
-    <script defer src="/_vercel/insights/script.js"></script>
-    <script defer src="/_vercel/speed-insights/script.js"></script>
-
+              </div>
+            </td>
+            <td class="store-cell">
+              <div class="store-main">${escapeHtml(o.store)}</div>
+              <div class="store-seller">${escapeHtml(o.seller)}</div>
+            </td>
+            <td>
+              <span class="badge ${isExact ? 'badge-emerald' : 'badge-amber'}">${o.match_score}% ${isExact ? 'Exacta' : 'Similar'}</span>
+            </td>
+            <td class="price-cell">
+              <div>${fmtCop(o.price_cop)}</div>
+              <div style="font-size:11px; color:var(--text-dim); font-weight:400;">${fmtUsd(o.price_usd)}</div>
+            </td>
+            <td>${diffHtml}</td>
+            <td>
+              <div class="actions-cell">
+                ${currentMode === 'seller' ? `<button type="button" class="btn-mini btn-mini-accent" onclick="useOfferAsCost(${o.price_cop})">Usar Costo</button>` : ''}
+                <a class="btn-mini" href="${escapeHtml(o.url)}" target="_blank" rel="noopener noreferrer">Abrir ↗</a>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderTelemetry(data) {
+      document.getElementById('durationBadge').textContent = `Tiempo total: ${data.duration_sec}s`;
+      const grid = document.getElementById('telemetryGrid');
+      grid.innerHTML = (data.connectors_telemetry || []).map(t => {
+        const cls = t.tier === 'api_env_ready' ? 'standby' : (t.status === 'ok' ? 'ok' : '');
+        const detail = t.tier === 'api_env_ready'
+          ? t.status
+          : `${t.count} items · ${t.latency_ms}ms`;
+        return `<span class="tel-chip ${cls}"><strong>${escapeHtml(t.connector)}</strong> · ${escapeHtml(detail)}</span>`;
+      }).join('');
+    }
+
+    function exportCSV() {
+      if (!lastData) return;
+      const rows = [['Tienda', 'Vendedor', 'Producto', 'Tipo Match', 'Score %', 'Precio COP', 'Precio USD', 'Diff vs Origen %', 'URL']];
+      (lastData.market_offers || []).forEach(o => {
+        rows.push([
+          o.store, o.seller, o.title, o.match_type, o.match_score,
+          o.price_cop, o.price_usd, o.diff_vs_source_pct, o.url
+        ]);
+      });
+      const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `novux_ares_mercado_${Date.now()}.csv`;
+      a.click();
+    }
+
+    function exportJSON() {
+      if (!lastData) return;
+      const blob = new Blob([JSON.stringify(lastData, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `novux_ares_reporte_${Date.now()}.json`;
+      a.click();
+    }
+
+    function copyWhatsAppSummary() {
+      if (!lastData) return;
+      const src = lastData.source_product;
+      const st = lastData.intelligence.market_stats;
+      const s = lastData.intelligence.seller;
+      const sh = lastData.intelligence.shopper;
+      const text = [
+        `📊 *REPORTE NOVUX ARES 2.0*`,
+        `Producto: ${src.title}`,
+        `Precio origen: ${fmtCop(src.price_cop)} COP`,
+        `Mejor precio mercado: ${fmtCop(st.min_price_cop)} COP (${sh.best_offer ? sh.best_offer.store : 'N/A'})`,
+        `Mediana mercado: ${fmtCop(st.median_price_cop)} COP (${st.sample_size} ofertas)`,
+        `Canal: ${s.channel_label}`,
+        `Precio sugerido venta: ${fmtCop(s.suggested_sell_price_cop)} COP`,
+        `Utilidad neta estimada: ${fmtCop(s.net_profit_cop)} COP (${s.net_margin_pct}% margen)`,
+        `Veredicto: ${s.badge}`,
+        `Generado en https://ares.novuxops.com/`
+      ].join('\n');
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById('btnCopyWa');
+        btn.textContent = '¡Resumen copiado!';
+        setTimeout(() => { btn.textContent = 'Copiar Resumen'; }, 2000);
+      });
+    }
+
+    initHealth();
+  </script>
 </body>
 </html>
