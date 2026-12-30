@@ -671,78 +671,147 @@
       gap: 8px;
     }
 
-    /* BOT NOVA FLOTANTE (ESTILO ORIGINAL ARES) */
+    /* SISTEMA DE GUÍA ESTILO VIDEOJUEGO: FLECHA DORADA + SPOTLIGHT + NOVA LOGO */
+    .guide-spotlight {
+      position: relative !important;
+      z-index: 45 !important;
+      outline: 2px solid #ffd700 !important;
+      box-shadow: 0 0 0 3px rgba(255, 215, 0, 0.25), 0 0 26px rgba(255, 215, 0, 0.78) !important;
+      transition: box-shadow 0.25s ease, outline 0.25s ease;
+    }
+
+    .gold-arrow-marker {
+      position: fixed;
+      z-index: 65;
+      pointer-events: none;
+      display: none;
+      width: 44px;
+      height: 44px;
+      transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1), top 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      filter: drop-shadow(0 0 10px rgba(255, 215, 0, 0.95)) drop-shadow(0 0 22px rgba(255, 170, 0, 0.65));
+    }
+    .gold-arrow-marker.visible { display: block; }
+    .gold-arrow-marker.dir-down svg { animation: arrowBounceDown 0.95s ease-in-out infinite; }
+    .gold-arrow-marker.dir-up svg { animation: arrowBounceUp 0.95s ease-in-out infinite; transform: rotate(180deg); }
+    @keyframes arrowBounceDown {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
+    }
+    @keyframes arrowBounceUp {
+      0%, 100% { transform: rotate(180deg) translateY(0); }
+      50% { transform: rotate(180deg) translateY(-9px); }
+    }
+
     .nova-widget {
       position: fixed;
-      right: 18px;
-      bottom: 38px;
-      width: 310px;
-      background: rgba(10, 0, 0, 0.94);
-      border: 1.5px solid #ff0000;
-      box-shadow: 0 0 22px rgba(255, 0, 0, 0.45);
-      border-radius: 6px;
-      padding: 12px 14px;
-      z-index: 50;
+      right: 20px;
+      bottom: 42px;
+      width: 332px;
+      background: rgba(8, 2, 0, 0.95);
+      border: 1.5px solid #ffd700;
+      box-shadow: 0 0 26px rgba(255, 215, 0, 0.32), 0 0 14px rgba(255, 0, 0, 0.35);
+      border-radius: 8px;
+      padding: 13px 15px;
+      z-index: 60;
       display: flex;
       flex-direction: column;
       gap: 9px;
       font-family: 'Segoe UI', system-ui, sans-serif;
+      transition: left 0.35s cubic-bezier(0.22, 1, 0.36, 1), top 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .nova-widget.minimized { display: none; }
     .nova-fab {
       position: fixed;
       right: 18px;
       bottom: 38px;
-      z-index: 50;
+      z-index: 60;
       display: none;
-      background: #140000;
-      border: 1px solid #ff0000;
+      background: rgba(18, 4, 0, 0.94);
+      border: 1.5px solid #ffd700;
       color: #ffd700;
       padding: 7px 12px;
       font-family: inherit;
       font-size: 11px;
       font-weight: bold;
       cursor: pointer;
-      box-shadow: 0 0 14px rgba(255, 0, 0, 0.5);
+      box-shadow: 0 0 16px rgba(255, 215, 0, 0.45);
+      border-radius: 6px;
     }
-    .nova-fab.visible { display: inline-flex; align-items: center; gap: 6px; }
+    .nova-fab.visible { display: inline-flex; align-items: center; gap: 8px; }
     .nova-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      border-bottom: 1px solid rgba(255, 0, 0, 0.28);
-      padding-bottom: 7px;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 215, 0, 0.28);
+      padding-bottom: 8px;
+    }
+    .nova-identity {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .nova-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #2b0800 0%, #090000 72%);
+      border: 1.5px solid #ffd700;
+      box-shadow: 0 0 14px rgba(255, 215, 0, 0.6), inset 0 0 10px rgba(255, 26, 26, 0.5);
+      display: grid;
+      place-items: center;
+      padding: 5px;
+      flex-shrink: 0;
+      animation: novaPulse 2.4s ease-in-out infinite;
+    }
+    @keyframes novaPulse {
+      0%, 100% { box-shadow: 0 0 12px rgba(255, 215, 0, 0.55), inset 0 0 8px rgba(255, 26, 26, 0.45); }
+      50% { box-shadow: 0 0 22px rgba(255, 215, 0, 0.9), inset 0 0 12px rgba(255, 60, 60, 0.75); }
     }
     .nova-step-pill {
       display: inline-block;
       font-family: 'Consolas', monospace;
       font-size: 10px;
       color: #ffd700;
-      border: 1px solid rgba(255, 215, 0, 0.45);
-      background: rgba(255, 215, 0, 0.08);
+      border: 1px solid rgba(255, 215, 0, 0.55);
+      background: rgba(255, 215, 0, 0.1);
       padding: 2px 8px;
       border-radius: 999px;
+      letter-spacing: 0.6px;
     }
-    .nova-body-title { font-size: 12.5px; font-weight: bold; color: #ffffff; }
-    .nova-body-txt { font-size: 11.5px; color: #e2d4d4; line-height: 1.45; }
+    .nova-body-title { font-size: 13px; font-weight: 800; color: #ffffff; }
+    .nova-body-txt { font-size: 11.8px; color: #efe3d8; line-height: 1.48; }
     .nova-foot {
       display: flex;
       justify-content: space-between;
       align-items: center;
+      gap: 8px;
       margin-top: 2px;
     }
     .nova-dots { display: flex; gap: 5px; }
-    .nova-dot { width: 7px; height: 7px; border-radius: 50%; background: #551111; }
-    .nova-dot.on { background: #ffd700; width: 16px; border-radius: 4px; }
-    .nova-next {
-      background: #ff0000;
-      color: #fff;
-      border: none;
-      padding: 6px 12px;
+    .nova-dot { width: 7px; height: 7px; border-radius: 50%; background: #4a2600; }
+    .nova-dot.on { background: #ffd700; width: 18px; border-radius: 4px; box-shadow: 0 0 8px #ffd700; }
+    .nova-actions { display: flex; gap: 6px; align-items: center; }
+    .nova-prev {
+      background: transparent;
+      color: #ffd700;
+      border: 1px solid rgba(255, 215, 0, 0.45);
+      padding: 5px 9px;
       font-size: 11px;
       font-weight: bold;
       cursor: pointer;
-      border-radius: 3px;
+      border-radius: 4px;
+    }
+    .nova-next {
+      background: linear-gradient(135deg, #ffd700, #f59e0b);
+      color: #140800;
+      border: none;
+      padding: 6px 12px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      border-radius: 4px;
+      box-shadow: 0 0 12px rgba(255, 215, 0, 0.45);
     }
 
     /* MATRIZ MULTI-CANAL + LOTE + INLINE PRICE */
@@ -861,6 +930,7 @@
       <button type="button" class="nav-btn" id="tabBtnLote" onclick="switchTab('lote')">[ ▤ LOTE / RANKING ]</button>
       <button type="button" class="nav-btn" id="tabBtnHist" onclick="switchTab('hist')">[ ◷ HISTORIAL (<span id="histCount">0</span>) ]</button>
       <button type="button" class="nav-btn" onclick="window.print()" title="Imprimir o guardar reporte PDF">[ ⎙ PDF ]</button>
+      <button type="button" class="nav-btn" style="border-color:#ffd700; color:#ffd700;" onclick="startNovaGuide()" title="Iniciar guía interactiva con Nova">[ ? GUÍA ]</button>
       <a class="nav-btn" style="text-decoration:none; border-color:#00ff66; color:#00ff66;" href="https://wa.me/573196300410?text=Hola%20NOVUX%2C%20prob%C3%A9%20NOVUX%20ARES%202.0%20y%20quiero%20cotizar%20el%20plan%20Seller%20Pro%20o%20API." target="_blank" rel="noopener noreferrer">[ COTIZAR ↗ ]</a>
     </div>
   </header>
@@ -875,7 +945,7 @@
 
       <!-- MODE SWITCH + STEALTH STATUS -->
       <div class="mode-bar">
-        <div class="mode-toggle" role="tablist" aria-label="Modo ARES">
+        <div class="mode-toggle" id="modeToggleBox" role="tablist" aria-label="Modo ARES">
           <button type="button" id="btnModeSeller" class="mode-btn active-seller" onclick="setMode('seller')">[ ◈ MODO E-COMMERCE / VENTA ]</button>
           <button type="button" id="btnModeShopper" class="mode-btn" onclick="setMode('shopper')">[ ◎ MODO SHOPPER / MEJOR PRECIO ]</button>
         </div>
@@ -888,14 +958,14 @@
         <input
           type="text"
           id="productInput"
-          placeholder="Pega 1 link (Falabella, MercadoLibre, Amazon, Shopify, Jumbo...) o nombre del producto..."
+          placeholder="Pon tu URL aquí..."
           autocomplete="off"
           required
         >
         <button type="submit" class="btn-flow" id="btnAnalyze">[ ▶ INICIAR FLUJO ]</button>
       </form>
 
-      <!-- SUB-CONTROLS + DEMOS -->
+      <!-- SUB-CONTROLS -->
       <div class="sub-controls">
         <div class="inline-opts">
           <label class="opt-box">
@@ -912,12 +982,6 @@
               <option value="whatsapp_directo">WhatsApp Directo (1%)</option>
             </select>
           </label>
-        </div>
-        <div class="demo-chips">
-          <span style="color:#883333;">DEMOS LIVE:</span>
-          <button type="button" class="chip-btn" onclick="loadDemo('https://www.falabella.com.co/falabella-co/product/158755399/audifonos-inalambricos-con-noise-cancelling-wh-ch730n')">LINK FALABELLA · SONY WH-CH730N</button>
-          <button type="button" class="chip-btn" onclick="loadDemo('Freidora de aire Oster 4 litros')">FREIDORA OSTER 4L</button>
-          <button type="button" class="chip-btn" onclick="loadDemo('Mouse Logitech MX Master 3S')">LOGITECH MX MASTER 3S</button>
         </div>
       </div>
 
@@ -1034,7 +1098,7 @@
             <button type="button" class="q-btn" onclick="copyLogs()">[ COPIAR LOGS ]</button>
           </div>
           <div class="console-output" id="consoleOutput">[SYSTEM] NOVUX ARES OS v2.0 listo. Motor 1-Link + 8 Conectores Directos CO operativo.
-[READY] Pegue el enlace de un producto en @ URL_OBJETIVO o haga clic en un DEMO LIVE para extraer, comparar y calcular rentabilidad.</div>
+[READY] Pon tu URL en @ URL_OBJETIVO y presiona INICIAR FLUJO para extraer, comparar y calcular rentabilidad.</div>
           <div class="cmd-row">
             <span>COMANDO &gt;</span>
             <input type="text" id="cmdInput" placeholder="Escriba comando (ayuda, mercado, lote, historial, modo seller, modo shopper, export csv, limpiar) y Enter..." onkeydown="handleCommand(event)">
@@ -1164,24 +1228,69 @@
     <span id="footerCount">OFERTAS HOMOLOGADAS: 0</span>
   </footer>
 
-  <!-- NOVA FLOATING WIDGET -->
-  <aside class="nova-widget" id="novaWidget" aria-label="Asistente Nova NOVUX">
+  <!-- FLECHA DORADA ESTILO VIDEOJUEGO -->
+  <div class="gold-arrow-marker dir-down" id="goldArrowMarker" aria-hidden="true">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="44" height="44">
+      <defs>
+        <linearGradient id="goldArrowGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#fff4b8"/>
+          <stop offset="45%" stop-color="#ffd700"/>
+          <stop offset="100%" stop-color="#d97706"/>
+        </linearGradient>
+      </defs>
+      <path d="M32 58 L10 30 L23 30 L23 6 L41 6 L41 30 L54 30 Z" fill="url(#goldArrowGrad)" stroke="#451a03" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M32 50 L18 33 L27 33 L27 11 L37 11 L37 33 L46 33 Z" fill="#fffbeb" opacity="0.28"/>
+    </svg>
+  </div>
+
+  <!-- NOVA FLOATING GUIDE WINDOW (AVATAR RENDERIZADO DESDE LOGO NOVUX) -->
+  <aside class="nova-widget" id="novaWidget" aria-label="Guía Interactiva Nova NOVUX">
     <div class="nova-head">
-      <div>
-        <div style="font-size:12px; font-weight:bold; color:#ffd700;">Nova // Consultora NOVUX</div>
-        <div style="font-size:9.5px; color:#cc6666; letter-spacing:1px;">ARES 2.0 · ARBITRAJE &amp; MERCADO</div>
+      <div class="nova-identity">
+        <div class="nova-avatar" aria-hidden="true">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="360 330 1280 920" width="28" height="28">
+            <defs>
+              <linearGradient id="novaLogoGrad" x1="360" y1="330" x2="1640" y2="1250" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffd700"/>
+                <stop offset="45%" stop-color="#fff2b2"/>
+                <stop offset="75%" stop-color="#ff3b3b"/>
+                <stop offset="100%" stop-color="#ffd700"/>
+              </linearGradient>
+            </defs>
+            <g fill="url(#novaLogoGrad)" stroke="url(#novaLogoGrad)">
+              <path d="M 608.0,594.0 C 672.0,466.0 738.0,382.0 824.0,382.0 C 926.0,382.0 990.0,488.0 1068.0,668.0 C 1138.0,828.0 1192.0,974.0 1268.0,974.0 C 1332.0,974.0 1390.0,902.0 1448.0,774.0 L 1510.0,638.0 A 21,21 0 0,1 1548.0,655.0 L 1486.0,792.0 C 1420.0,938.0 1348.0,1020.0 1268.0,1020.0 C 1162.0,1020.0 1096.0,858.0 1024.0,686.0 C 950.0,514.0 896.0,426.0 824.0,426.0 C 756.0,426.0 704.0,494.0 656.0,562.0 Q 636,584 608.0,594.0 Z" stroke-width="6"/>
+              <path d="M 1370.3,413.9 A 19.5,19.5 0 0,1 1405.7,430.1 L 1239.9,794.1 Q 1215.1,813.5 1189.9,821.8 L 1190.3,808.8 Z" stroke-width="6"/>
+              <g transform="rotate(180 1000.0 790.0)">
+                <path d="M 608.0,594.0 C 672.0,466.0 738.0,382.0 824.0,382.0 C 926.0,382.0 990.0,488.0 1068.0,668.0 C 1138.0,828.0 1192.0,974.0 1268.0,974.0 C 1332.0,974.0 1390.0,902.0 1448.0,774.0 L 1510.0,638.0 A 21,21 0 0,1 1548.0,655.0 L 1486.0,792.0 C 1420.0,938.0 1348.0,1020.0 1268.0,1020.0 C 1162.0,1020.0 1096.0,858.0 1024.0,686.0 C 950.0,514.0 896.0,426.0 824.0,426.0 C 756.0,426.0 704.0,494.0 656.0,562.0 Q 636,584 608.0,594.0 Z" stroke-width="6"/>
+                <path d="M 1370.3,413.9 A 19.5,19.5 0 0,1 1405.7,430.1 L 1239.9,794.1 Q 1215.1,813.5 1189.9,821.8 L 1190.3,808.8 Z" stroke-width="6"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+        <div>
+          <div style="font-size:12.5px; font-weight:800; color:#ffd700;">NOVA // Guía Interactiva</div>
+          <div style="font-size:9.5px; color:#fca5a5; letter-spacing:1px;">ACOMPAÑANTE TÁCTICO NOVUX</div>
+        </div>
       </div>
-      <button type="button" onclick="toggleNova(false)" style="background:none; border:none; color:#ff6666; font-size:15px; cursor:pointer;" aria-label="Minimizar Nova">✕</button>
+      <button type="button" onclick="toggleNova(false)" style="background:none; border:none; color:#ffd700; font-size:15px; cursor:pointer;" aria-label="Minimizar Nova">✕</button>
     </div>
-    <div><span class="nova-step-pill" id="novaStepPill">PASO 1 DE 4 · FLUJO 1-LINK</span></div>
-    <div class="nova-body-title" id="novaTitle">Extracción, Comparativa y Margen Real</div>
-    <div class="nova-body-txt" id="novaBody">¡Hola! Soy <strong>Nova</strong>. En <strong>ARES 2.0</strong> solo pegas 1 link del producto que quieres comprar o vender: extraemos su ficha, escaneamos tiendas en Colombia y calculamos el mejor precio o tu ganancia neta.</div>
+    <div><span class="nova-step-pill" id="novaStepPill">MISIÓN 1 DE 5 · PEGA TU LINK</span></div>
+    <div class="nova-body-title" id="novaTitle">Pon tu URL aquí</div>
+    <div class="nova-body-txt" id="novaBody">Copia el link de cualquier producto que quieras comprar o vender y pégalo en el campo iluminado.</div>
     <div class="nova-foot">
       <div class="nova-dots" id="novaDots"></div>
-      <button type="button" class="nova-next" id="novaNextBtn" onclick="nextNovaStep()">Probar Demo Live →</button>
+      <div class="nova-actions">
+        <button type="button" class="nova-prev" id="novaPrevBtn" onclick="prevNovaStep()">←</button>
+        <button type="button" class="nova-next" id="novaNextBtn" onclick="nextNovaStep()">Siguiente →</button>
+      </div>
     </div>
   </aside>
-  <button type="button" class="nova-fab" id="novaFab" onclick="toggleNova(true)">[ ◎ NOVA // GUÍA ]</button>
+  <button type="button" class="nova-fab" id="novaFab" onclick="startNovaGuide()">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="360 330 1280 920" width="18" height="18" aria-hidden="true">
+      <path fill="#ffd700" d="M 608.0,594.0 C 672.0,466.0 738.0,382.0 824.0,382.0 C 926.0,382.0 990.0,488.0 1068.0,668.0 C 1138.0,828.0 1192.0,974.0 1268.0,974.0 C 1332.0,974.0 1390.0,902.0 1448.0,774.0 L 1510.0,638.0 A 21,21 0 0,1 1548.0,655.0 L 1486.0,792.0 C 1420.0,938.0 1348.0,1020.0 1268.0,1020.0 C 1162.0,1020.0 1096.0,858.0 1024.0,686.0 C 950.0,514.0 896.0,426.0 824.0,426.0 C 756.0,426.0 704.0,494.0 656.0,562.0 Q 636,584 608.0,594.0 Z"/>
+    </svg>
+    <span>NOVA // GUÍA</span>
+  </button>
 
   <script>
     // =========================================================================
@@ -2045,39 +2154,97 @@
     }
 
     // =========================================================================
-    // 7. NOVA CONSULTORA NOVUX (TOUR INTERACTIVO ARES 2.0)
+    // 7. SISTEMA DE GUÍA ESTILO VIDEOJUEGO: FLECHA DORADA + NOVA LOGO AVATAR
     // =========================================================================
     const NOVA_STEPS = [
       {
-        pill: 'PASO 1 DE 4 · FLUJO 1-LINK',
-        title: 'Extracción, Comparativa y Margen Real',
-        body: '¡Hola! Soy <strong>Nova</strong>. En <strong>ARES 2.0</strong> solo pegas 1 link del producto que quieres comprar o vender: extraemos su ficha, escaneamos 8 tiendas en Colombia y calculamos el mejor precio o tu ganancia neta.',
-        cta: 'Probar Demo Live →',
-        action: () => loadDemo('https://www.falabella.com.co/falabella-co/product/158755399/audifonos-inalambricos-con-noise-cancelling-wh-ch730n')
+        targetId: 'productInput',
+        pill: 'MISIÓN 1 DE 5 · PEGA TU LINK',
+        title: '1. Pon tu URL aquí',
+        body: '¡Hola! Soy <strong>Nova</strong>. Copia el link del producto que quieres comprar o vender (Falabella, MercadoLibre, Amazon, Shopify, Jumbo...) y pégalo justo donde señala la flecha dorada.',
+        cta: 'Siguiente →',
       },
       {
-        pill: 'PASO 2 DE 4 · MULTI-CANAL',
-        title: 'Comparativa de Margen por Canal',
-        body: 'Compara en simultáneo tu utilidad en MercadoLibre, Shopify+Wompi, Dropi COD y WhatsApp Directo, o revisa todas las ofertas en la pestaña MERCADO.',
-        cta: 'Ver Matriz Mercado →',
-        action: () => switchTab('datos')
+        targetId: 'btnAnalyze',
+        pill: 'MISIÓN 2 DE 5 · ESCANEO EN VIVO',
+        title: '2. Lanza el escaneo multi-tienda',
+        body: 'Haz clic en <strong>INICIAR FLUJO</strong>. ARES extrae el producto, consulta 8 tiendas reales de Colombia en paralelo y homologa los precios al instante.',
+        cta: 'Siguiente →',
       },
       {
-        pill: 'PASO 3 DE 4 · LOTE B2B',
-        title: 'Escaneo por Lote y Ranking de Ganadores',
-        body: 'En <strong>LOTE / RANKING</strong> pegas hasta 10 productos o links de una vez y ARES te ordena automáticamente cuál deja mayor rentabilidad.',
-        cta: 'Abrir Lote / Ranking →',
-        action: () => switchTab('lote')
+        targetId: 'modeToggleBox',
+        pill: 'MISIÓN 3 DE 5 · ELIGE TU OBJETIVO',
+        title: '3. Modo Venta o Modo Shopper',
+        body: 'Usa <strong>MODO E-COMMERCE / VENTA</strong> para simular comisiones y utilidad neta en 5 canales, o cambia a <strong>MODO SHOPPER</strong> para ver el ahorro y comprar al mejor precio.',
+        cta: 'Siguiente →',
       },
       {
-        pill: 'PASO 4 DE 4 · ESCALA PRO / API',
-        title: '¿Quieres ARES en tu Tienda o Catálogo?',
-        body: 'Activamos alertas automáticas, Google Shopping API (MercadoLibre, Amazon, Éxito, Alkosto) y extracción masiva para tu e-commerce.',
-        cta: 'Cerrar Guía ✓',
-        action: () => toggleNova(false)
-      }
+        targetId: 'tabBtnDatos',
+        pill: 'MISIÓN 4 DE 5 · MATRIZ DE MERCADO',
+        title: '4. Compara todas las tiendas',
+        body: 'En <strong>MERCADO</strong> verás cada competidor ordenado por precio, score de coincidencia exacta/similar, botón <em>USAR COSTO</em> y exportación a Excel/CSV o WhatsApp.',
+        cta: 'Siguiente →',
+      },
+      {
+        targetId: 'tabBtnLote',
+        pill: 'MISIÓN 5 DE 5 · RANKING & TRM',
+        title: '5. Escanea por lote hasta 10 productos',
+        body: 'En <strong>LOTE / RANKING</strong> pega varios links a la vez para descubrir el producto con mejor margen. Además, arriba tienes la <strong>TRM oficial del día</strong> actualizable a 1 clic.',
+        cta: '¡Entendido! ✓',
+        finish: true,
+      },
     ];
+
     let novaIdx = 0;
+    let novaVisible = true;
+    let currentSpotlightEl = null;
+
+    function clearGuideSpotlight() {
+      if (currentSpotlightEl) {
+        currentSpotlightEl.classList.remove('guide-spotlight');
+        currentSpotlightEl = null;
+      }
+      document.getElementById('goldArrowMarker').classList.remove('visible');
+    }
+
+    function positionGoldenArrow() {
+      if (!novaVisible) {
+        clearGuideSpotlight();
+        return;
+      }
+      const step = NOVA_STEPS[novaIdx];
+      const target = document.getElementById(step.targetId);
+      const arrow = document.getElementById('goldArrowMarker');
+      if (!target) {
+        clearGuideSpotlight();
+        return;
+      }
+
+      if (currentSpotlightEl && currentSpotlightEl !== target) {
+        currentSpotlightEl.classList.remove('guide-spotlight');
+      }
+      target.classList.add('guide-spotlight');
+      currentSpotlightEl = target;
+
+      const rect = target.getBoundingClientRect();
+      const arrowW = 44;
+      const arrowH = 44;
+      const centerX = Math.max(24, Math.min(window.innerWidth - arrowW - 12, rect.left + rect.width / 2 - arrowW / 2));
+
+      // Si hay espacio arriba del objetivo, flecha apunta hacia abajo; si está muy arriba (header), apunta hacia arriba desde abajo
+      if (rect.top > 66) {
+        arrow.classList.remove('dir-up');
+        arrow.classList.add('dir-down');
+        arrow.style.left = `${Math.round(centerX)}px`;
+        arrow.style.top = `${Math.round(rect.top - arrowH - 8)}px`;
+      } else {
+        arrow.classList.remove('dir-down');
+        arrow.classList.add('dir-up');
+        arrow.style.left = `${Math.round(centerX)}px`;
+        arrow.style.top = `${Math.round(rect.bottom + 8)}px`;
+      }
+      arrow.classList.add('visible');
+    }
 
     function renderNova() {
       const s = NOVA_STEPS[novaIdx];
@@ -2085,18 +2252,48 @@
       document.getElementById('novaTitle').textContent = s.title;
       document.getElementById('novaBody').innerHTML = s.body;
       document.getElementById('novaNextBtn').textContent = s.cta;
+      document.getElementById('novaPrevBtn').style.visibility = novaIdx === 0 ? 'hidden' : 'visible';
       document.getElementById('novaDots').innerHTML = NOVA_STEPS.map((_, i) => `<span class="nova-dot ${i === novaIdx ? 'on' : ''}"></span>`).join('');
+      requestAnimationFrame(positionGoldenArrow);
     }
+
     function nextNovaStep() {
+      playBeep(820, 0.05);
       const cur = NOVA_STEPS[novaIdx];
-      if (cur.action) cur.action();
+      if (cur.finish) {
+        toggleNova(false);
+        return;
+      }
       novaIdx = (novaIdx + 1) % NOVA_STEPS.length;
       renderNova();
     }
-    function toggleNova(show) {
-      document.getElementById('novaWidget').classList.toggle('minimized', !show);
-      document.getElementById('novaFab').classList.toggle('visible', !show);
+
+    function prevNovaStep() {
+      if (novaIdx <= 0) return;
+      playBeep(620, 0.05);
+      novaIdx -= 1;
+      renderNova();
     }
+
+    function startNovaGuide() {
+      switchTab('consola');
+      novaIdx = 0;
+      toggleNova(true);
+    }
+
+    function toggleNova(show) {
+      novaVisible = Boolean(show);
+      document.getElementById('novaWidget').classList.toggle('minimized', !novaVisible);
+      document.getElementById('novaFab').classList.toggle('visible', !novaVisible);
+      if (novaVisible) {
+        renderNova();
+      } else {
+        clearGuideSpotlight();
+      }
+    }
+
+    window.addEventListener('resize', () => { if (novaVisible) positionGoldenArrow(); });
+    window.addEventListener('scroll', () => { if (novaVisible) positionGoldenArrow(); }, true);
 
     renderNova();
     renderHistory();
