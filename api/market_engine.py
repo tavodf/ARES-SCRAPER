@@ -494,8 +494,27 @@ def extract_source_product(
     warnings: list[str] = []
 
     if url:
+        # 1.0 Detectar si el link pegado es una URL de búsqueda (/s?k=, /search?text=, ?Ntt=, ?q=)
+        qs_map = urllib.parse.parse_qs(parsed.query)
+        search_param_val = ""
+        for sp_key in ("k", "q", "Ntt", "text", "query", "keyword", "search"):
+            if qs_map.get(sp_key) and qs_map[sp_key][0].strip():
+                search_param_val = qs_map[sp_key][0].strip()
+                break
+        is_search_url = bool(
+            search_param_val
+            and (
+                parsed.path.rstrip("/").lower() in ("/s", "/search", "/buscar", "/falabella-co/search")
+                or "/search" in parsed.path.lower()
+                or parsed.path.lower().startswith("/s/")
+            )
+        )
+        if is_search_url:
+            title = re.sub(r"\s+", " ", search_param_val).strip().title()
+            extraction_method = "search_url_query"
+
         # 1A. Intento rápido para tiendas Shopify (/products/<handle>.json)
-        if "/products/" in parsed.path:
+        if not is_search_url and "/products/" in parsed.path:
             try:
                 base_path = parsed.path.split("?")[0].rstrip("/")
                 json_url = f"{parsed.scheme}://{parsed.netloc}{base_path}.json"
@@ -518,7 +537,7 @@ def extract_source_product(
                 pass
 
         # 1B. Fetch HTML principal + JSON-LD + __NEXT_DATA__ + OpenGraph
-        if not title or price_val <= 0:
+        if not is_search_url and (not title or price_val <= 0):
             html_body = ""
             try:
                 _, html_body = fetch_url_text(url, timeout=6.5)
@@ -1358,15 +1377,21 @@ def analyze_product_opportunity(
     raw_offers, telemetry = discover_market_offers(search_query, fx_rate)
     offers = score_and_filter_offers(source, raw_offers)
 
-    # Si hubo pocas ofertas homologadas (< 4), ampliar a los 2-3 términos principales (marca + categoría)
+    # Si hubo pocas ofertas homologadas (< 4), ampliar a los 2 términos principales (marca + categoría)
     if len(offers) < 4 and len(search_query.split()) > 2:
         broader_query = " ".join(search_query.split()[:2])
         extra_offers, extra_tel = discover_market_offers(broader_query, fx_rate)
         if extra_offers:
             raw_offers.extend(extra_offers)
             offers = score_and_filter_offers(source, raw_offers)
+            by_name = {t["connector"]: t for t in telemetry}
             for et in extra_tel:
-                if et.get("count", 0) > 0:
+                name = et["connector"]
+                if name in by_name:
+                    by_name[name]["count"] = max(by_name[name].get("count", 0), et.get("count", 0))
+                    if et.get("status") == "ok":
+                        by_name[name]["status"] = "ok"
+                else:
                     telemetry.append(et)
 
     intelligence = compute_market_intelligence(
