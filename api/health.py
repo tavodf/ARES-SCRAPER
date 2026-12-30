@@ -11,21 +11,13 @@ API_DIR = os.path.dirname(os.path.abspath(__file__))
 if API_DIR not in sys.path:
     sys.path.insert(0, API_DIR)
 
-from market_engine import CHANNEL_PRESETS, get_usd_to_cop_rate  # noqa: E402
+from urllib.parse import parse_qs, urlparse
+
+from market_engine import CHANNEL_PRESETS, get_trm_info  # noqa: E402
 
 _CORS_ORIGIN_RE = re.compile(
     r"^(https://([a-zA-Z0-9-]+\.)?(novuxops\.com|vercel\.app)|http://(localhost|127\.0\.0\.1)(:\d+)?)$"
 )
-
-
-def _cors_origin(origin: str | None) -> str | None:
-    if not origin:
-        return None
-    origin = origin.strip()
-    extra = [o.strip() for o in os.getenv("NOVUX_ALLOWED_ORIGINS", "").split(",") if o.strip()]
-    if origin in extra or _CORS_ORIGIN_RE.match(origin):
-        return origin
-    return None
 
 
 class handler(BaseHTTPRequestHandler):
@@ -40,10 +32,15 @@ class handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):
+        qs = parse_qs(urlparse(self.path).query)
+        force = (qs.get("refresh_trm", ["0"])[0] or "0") in ("1", "true", "yes")
+        trm = get_trm_info(force_refresh=force)
         payload = {
             "status": "ok",
-            "engine": "NOVUX ARES GRID 2.0",
-            "fx_usd_cop": get_usd_to_cop_rate(),
+            "engine": "NOVUX ARES 2.0",
+            "fx_usd_cop": trm["rate"],
+            "trm_date": trm["date"],
+            "trm_source": trm["source"],
             "connectors": {
                 "direct_free": [
                     "Falabella CO",

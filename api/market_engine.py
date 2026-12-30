@@ -218,11 +218,44 @@ def sanitize_price(raw_val: Any) -> float:
         return 0.0
 
 
-def get_usd_to_cop_rate() -> float:
-    """Obtiene TRM aproximada USD -> COP con caché de 1 hora y fallback seguro."""
+def get_trm_info(force_refresh: bool = False) -> dict[str, Any]:
+    """Obtiene la TRM oficial vigente de Colombia (Superfinanciera vía datos.gov.co) con fallback."""
     now = time.time()
-    if _FX_CACHE["ts"] and (now - _FX_CACHE["ts"]) < 3600:
-        return float(_FX_CACHE["rate"])
+    if not force_refresh and _FX_CACHE.get("ts") and (now - float(_FX_CACHE["ts"])) < 1800:
+        return {
+            "rate": float(_FX_CACHE["rate"]),
+            "date": str(_FX_CACHE.get("date") or ""),
+            "source": str(_FX_CACHE.get("source") or "Superfinanciera CO"),
+        }
+
+    # 1. Fuente oficial diaria: Datos Abiertos Colombia (TRM Superfinanciera)
+    try:
+        trm_url = "https://www.datos.gov.co/resource/32sa-8pi3.json?$order=vigenciadesde%20DESC&$limit=1"
+        req = urllib.request.Request(
+            trm_url,
+            headers={"User-Agent": HTTP_HEADERS["User-Agent"], "Accept": "application/json"},
+        )
+        with urllib.request.urlopen(req, timeout=4.0) as resp:
+            rows = json.loads(resp.read().decode("utf-8", errors="ignore"))
+            if isinstance(rows, list) and rows:
+                val = float(rows[0].get("valor") or 0)
+                vig = str(rows[0].get("vigenciadesde") or "")[:10]
+                if 2500 <= val <= 7000:
+                    _FX_CACHE.update({
+                        "rate": round(val, 2),
+                        "date": vig,
+                        "source": "TRM Oficial CO (Superfinanciera)",
+                        "ts": now,
+                    })
+                    return {
+                        "rate": float(_FX_CACHE["rate"]),
+                        "date": vig,
+                        "source": str(_FX_CACHE["source"]),
+                    }
+    except Exception:
+        pass
+
+    # 2. Fallback internacional USD -> COP
     try:
         req = urllib.request.Request(
             "https://open.er-api.com/v6/latest/USD",
@@ -232,12 +265,29 @@ def get_usd_to_cop_rate() -> float:
             data = json.loads(resp.read().decode("utf-8", errors="ignore"))
             cop = float(data.get("rates", {}).get("COP") or 0)
             if 2500 <= cop <= 7000:
-                _FX_CACHE["rate"] = round(cop, 2)
-                _FX_CACHE["ts"] = now
-                return float(_FX_CACHE["rate"])
+                _FX_CACHE.update({
+                    "rate": round(cop, 2),
+                    "date": time.strftime("%Y-%m-%d"),
+                    "source": "Mercado FX USD/COP",
+                    "ts": now,
+                })
+                return {
+                    "rate": float(_FX_CACHE["rate"]),
+                    "date": str(_FX_CACHE["date"]),
+                    "source": str(_FX_CACHE["source"]),
+                }
     except Exception:
         pass
-    return float(_FX_CACHE["rate"] or DEFAULT_FX_USD_COP)
+
+    return {
+        "rate": float(_FX_CACHE.get("rate") or DEFAULT_FX_USD_COP),
+        "date": str(_FX_CACHE.get("date") or time.strftime("%Y-%m-%d")),
+        "source": str(_FX_CACHE.get("source") or "Referencia COP"),
+    }
+
+
+def get_usd_to_cop_rate(force_refresh: bool = False) -> float:
+    return float(get_trm_info(force_refresh=force_refresh)["rate"])
 
 
 def detect_currency(domain: str, raw_currency: str | None, price_val: float) -> str:
@@ -325,19 +375,27 @@ def extract_title_from_url_slug(url: str) -> str:
     """Si un sitio bloquea datacenter IPs, extrae el título probable del slug de la URL."""
     parsed = urllib.parse.urlparse(url)
     segments = [urllib.parse.unquote(s) for s in parsed.path.split("/") if s]
-    # Filtrar segmentos técnicos cortos o numéricos
     candidates = []
+    skip_words = {
+        "p", "dp", "gp", "product", "products", "producto", "item",
+        "falabella-co", "articulo", "page", "category", "categoria",
+        "homecenter-co", "co", "es", "s", "search",
+    }
     for seg in segments:
-        if seg.lower() in ("p", "dp", "gp", "product", "products", "producto", "item", "falabella-co", "articulo"):
+        low = seg.lower()
+        if low in skip_words:
             continue
-        if re.fullmatch(r"[0-9a-zA-Z]{6,12}", seg) and "-" not in seg and "_" not in seg:
+        if re.fullmatch(r"[bB]0[0-9A-Za-z]{8}", seg):
+            # ASIN de Amazon
             continue
-        if "-" in seg or "_" in seg or len(seg) > 12:
-            cleaned = re.sub(r"[-_]+", " ", seg)
-            cleaned = re.sub(r"\b(mco|mla|mlm)\s*\d+\b", "", cleaned, flags=re.I)
-            cleaned = re.sub(r"\s+", " ", cleaned).strip()
-            if len(cleaned) >= 4:
-                candidates.append(cleaned)
+        if re.fullmatch(r"\d{5,}", seg):
+            continue
+        cleaned = re.sub(r"_(?:JM|jm).*$", "", seg)
+        cleaned = re.sub(r"\b(?:mco|mla|mlm|mlc|mpe)[-\s]?\d+\b", "", cleaned, flags=re.I)
+        cleaned = re.sub(r"[-_]+", " ", cleaned)
+        cleaned = re.sub(r"\s+", " ", cleaned).strip()
+        if len(cleaned) >= 4:
+            candidates.append(cleaned)
     if not candidates:
         qs = urllib.parse.parse_qs(parsed.query)
         for key in ("q", "text", "Ntt", "k", "query"):
@@ -521,7 +579,13 @@ def extract_source_product(
                         sku = sku or p0.get("sku", "")
                         extraction_method = "json_ld_schema"
 
-                # OpenGraph & Meta tags fallback
+                # OpenGraph & Meta tags fallback (descartando títulos genéricos de muro anti-bot)
+                generic_wall_titles = {
+                    "mercado libre", "mercadolibre", "amazon", "amazon.com", "amazon.com:",
+                    "temu", "aliexpress", "falabella", "falabella.com", "exito", "alkosto",
+                    "just a moment", "access denied", "attention required", "robot check",
+                    "captcha", "security check", "pardon our interruption",
+                }
                 if not title:
                     for pat in (
                         r'<meta[^>]+property=["\']og:title["\'][^>]+content=["\']([^"\']+)["\']',
@@ -533,7 +597,10 @@ def extract_source_product(
                         if m:
                             cand = html_lib.unescape(re.sub(r"<[^>]+>", " ", m.group(1)))
                             cand = re.sub(r"\s+", " ", cand).strip()
-                            if len(cand) >= 4:
+                            cand_low = normalize_text(cand)
+                            if len(cand) >= 4 and cand_low not in generic_wall_titles and not any(
+                                gw in cand_low for gw in ("just a moment", "access denied", "robot check", "attention required", "captcha")
+                            ):
                                 title = cand
                                 break
                 if not image_url:
@@ -1277,7 +1344,8 @@ def analyze_product_opportunity(
 ) -> dict[str, Any]:
     """Pipeline maestro ARES 2.0: 1 Link (o búsqueda) -> Extracción -> Mercado -> Decisión."""
     t0 = time.time()
-    fx_rate = get_usd_to_cop_rate()
+    trm = get_trm_info()
+    fx_rate = float(trm["rate"])
 
     source = extract_source_product(
         target_url=url,
@@ -1288,19 +1356,19 @@ def analyze_product_opportunity(
 
     search_query = source.get("canonical_query") or query_override.strip()
     raw_offers, telemetry = discover_market_offers(search_query, fx_rate)
+    offers = score_and_filter_offers(source, raw_offers)
 
-    # Si la consulta específica dio muy pocos resultados, hacer una segunda pasada más corta (3 tokens)
-    if len(raw_offers) < 3 and len(search_query.split()) > 3:
-        broader_query = " ".join(search_query.split()[:3])
+    # Si hubo pocas ofertas homologadas (< 4), ampliar a los 2-3 términos principales (marca + categoría)
+    if len(offers) < 4 and len(search_query.split()) > 2:
+        broader_query = " ".join(search_query.split()[:2])
         extra_offers, extra_tel = discover_market_offers(broader_query, fx_rate)
         if extra_offers:
             raw_offers.extend(extra_offers)
-            source["canonical_query"] = broader_query
+            offers = score_and_filter_offers(source, raw_offers)
             for et in extra_tel:
                 if et.get("count", 0) > 0:
                     telemetry.append(et)
 
-    offers = score_and_filter_offers(source, raw_offers)
     intelligence = compute_market_intelligence(
         source=source,
         offers=offers,
@@ -1311,6 +1379,8 @@ def analyze_product_opportunity(
         extra_cost_cop=extra_cost_cop,
         custom_sell_price_cop=custom_sell_price_cop,
     )
+    intelligence["trm_date"] = trm["date"]
+    intelligence["trm_source"] = trm["source"]
 
     return {
         "status": "success",

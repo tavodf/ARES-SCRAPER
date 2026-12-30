@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>NOVUX // ARES GRID 2.0 — Extractor, Comparativa de Mercado y Opción de Venta</title>
-  <meta name="description" content="NOVUX ARES GRID 2.0: Pega el link de cualquier producto, extrae su ficha en tiempo real, compara precios multi-tienda en Colombia y calcula tu mejor precio de compra o margen real de venta.">
+  <title>NOVUX // ARES 2.0 — Extractor, Comparativa de Mercado y Opción de Venta</title>
+  <meta name="description" content="NOVUX ARES 2.0: Pega el link de cualquier producto, extrae su ficha en tiempo real, compara precios multi-tienda en Colombia y calcula tu mejor precio de compra o margen real de venta.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://ares.novuxops.com/">
   <meta property="og:type" content="website">
-  <meta property="og:site_name" content="NOVUX ARES GRID">
+  <meta property="og:site_name" content="NOVUX ARES">
   <meta property="og:url" content="https://ares.novuxops.com/">
-  <meta property="og:title" content="NOVUX // ARES GRID 2.0 — Radar de Precios & Opción de Venta">
+  <meta property="og:title" content="NOVUX // ARES 2.0 — Radar de Precios & Opción de Venta">
   <meta property="og:description" content="Pega 1 link y descubre dónde comprarlo más barato y cuánto ganas vendiendo en MercadoLibre, Shopify o Dropshipping.">
   <meta property="og:image" content="https://www.novuxops.com/assets/novux-logo.png">
   <style>
@@ -56,16 +56,26 @@
       text-decoration: none;
     }
     .brand-logo {
+      width: 38px;
+      height: 30px;
       border: 1px solid #ff0000;
-      padding: 3px 8px;
-      box-shadow: 0 0 10px #ff0000;
-      color: #ff0000;
-      font-size: 13px;
+      background: rgba(20, 0, 0, 0.85);
+      box-shadow: 0 0 12px rgba(255, 0, 0, 0.75);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2px 4px;
+    }
+    .brand-logo svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 6px rgba(255, 26, 26, 0.9));
     }
     .brand-text {
-      font-size: clamp(11px, 1.05vw, 14px);
-      letter-spacing: 2px;
-      color: #ff3b3b;
+      font-size: clamp(12px, 1.1vw, 15px);
+      letter-spacing: 2.5px;
+      color: #ff2a2a;
+      text-shadow: 0 0 8px rgba(255, 0, 0, 0.55);
     }
     .brand-badge {
       font-size: 10px;
@@ -102,12 +112,20 @@
       border-color: #ff0000;
     }
     .fx-pill {
+      font-family: inherit;
       font-size: 11px;
       color: #00ff66;
-      border: 1px solid rgba(0, 255, 102, 0.4);
-      background: rgba(0, 25, 10, 0.75);
+      border: 1px solid rgba(0, 255, 102, 0.45);
+      background: rgba(0, 25, 10, 0.8);
       padding: 5px 10px;
       letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .fx-pill:hover {
+      border-color: #00ff66;
+      box-shadow: 0 0 10px rgba(0, 255, 102, 0.45);
+      color: #ffffff;
     }
 
     /* MAIN + CORE FRAME FLOTANTE */
@@ -811,19 +829,39 @@
 
   <!-- HEADER -->
   <header>
-    <a class="brand" href="https://ares.novuxops.com/">
-      <span class="brand-logo">[N]</span>
-      <span class="brand-text">NOVUX // ARES GRID</span>
+    <a class="brand" href="https://ares.novuxops.com/" aria-label="NOVUX ARES">
+      <span class="brand-logo" title="NOVUX ARES">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="360 330 1280 920" aria-hidden="true">
+          <defs>
+            <linearGradient id="aresRedGrad" x1="360" y1="330" x2="1640" y2="1250" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#b30000"/>
+              <stop offset="22%" stop-color="#ff5c5c"/>
+              <stop offset="48%" stop-color="#ff1a1a"/>
+              <stop offset="72%" stop-color="#ff8080"/>
+              <stop offset="100%" stop-color="#cc0000"/>
+            </linearGradient>
+          </defs>
+          <g fill="url(#aresRedGrad)" stroke="url(#aresRedGrad)">
+            <path d="M 608.0,594.0 C 672.0,466.0 738.0,382.0 824.0,382.0 C 926.0,382.0 990.0,488.0 1068.0,668.0 C 1138.0,828.0 1192.0,974.0 1268.0,974.0 C 1332.0,974.0 1390.0,902.0 1448.0,774.0 L 1510.0,638.0 A 21,21 0 0,1 1548.0,655.0 L 1486.0,792.0 C 1420.0,938.0 1348.0,1020.0 1268.0,1020.0 C 1162.0,1020.0 1096.0,858.0 1024.0,686.0 C 950.0,514.0 896.0,426.0 824.0,426.0 C 756.0,426.0 704.0,494.0 656.0,562.0 Q 636,584 608.0,594.0 Z" stroke-width="6"/>
+            <path d="M 1370.3,413.9 A 19.5,19.5 0 0,1 1405.7,430.1 L 1239.9,794.1 Q 1215.1,813.5 1189.9,821.8 L 1190.3,808.8 Z" stroke-width="6"/>
+            <g transform="rotate(180 1000.0 790.0)">
+              <path d="M 608.0,594.0 C 672.0,466.0 738.0,382.0 824.0,382.0 C 926.0,382.0 990.0,488.0 1068.0,668.0 C 1138.0,828.0 1192.0,974.0 1268.0,974.0 C 1332.0,974.0 1390.0,902.0 1448.0,774.0 L 1510.0,638.0 A 21,21 0 0,1 1548.0,655.0 L 1486.0,792.0 C 1420.0,938.0 1348.0,1020.0 1268.0,1020.0 C 1162.0,1020.0 1096.0,858.0 1024.0,686.0 C 950.0,514.0 896.0,426.0 824.0,426.0 C 756.0,426.0 704.0,494.0 656.0,562.0 Q 636,584 608.0,594.0 Z" stroke-width="6"/>
+              <path d="M 1370.3,413.9 A 19.5,19.5 0 0,1 1405.7,430.1 L 1239.9,794.1 Q 1215.1,813.5 1189.9,821.8 L 1190.3,808.8 Z" stroke-width="6"/>
+            </g>
+          </g>
+        </svg>
+      </span>
+      <span class="brand-text">NOVUX // ARES</span>
       <span class="brand-badge">v2.0 MERCADO</span>
     </a>
     <div class="nav-tabs">
-      <span class="fx-pill" id="fxPill">TRM: CARGANDO...</span>
+      <button type="button" class="fx-pill" id="fxPill" onclick="initHealth(true)" title="TRM oficial Colombia (Superfinanciera) — clic para actualizar">TRM HOY: CARGANDO... ↻</button>
       <button type="button" class="nav-btn active" id="tabBtnConsola" onclick="switchTab('consola')">[ &gt;_ RADAR ]</button>
       <button type="button" class="nav-btn" id="tabBtnDatos" onclick="switchTab('datos')">[ ☷ MERCADO (<span id="tabCount">0</span>) ]</button>
       <button type="button" class="nav-btn" id="tabBtnLote" onclick="switchTab('lote')">[ ▤ LOTE / RANKING ]</button>
       <button type="button" class="nav-btn" id="tabBtnHist" onclick="switchTab('hist')">[ ◷ HISTORIAL (<span id="histCount">0</span>) ]</button>
       <button type="button" class="nav-btn" onclick="window.print()" title="Imprimir o guardar reporte PDF">[ ⎙ PDF ]</button>
-      <a class="nav-btn" style="text-decoration:none; border-color:#00ff66; color:#00ff66;" href="https://wa.me/573196300410?text=Hola%20NOVUX%2C%20prob%C3%A9%20ARES%20GRID%202.0%20y%20quiero%20cotizar%20el%20plan%20Seller%20Pro%20o%20API." target="_blank" rel="noopener noreferrer">[ COTIZAR ↗ ]</a>
+      <a class="nav-btn" style="text-decoration:none; border-color:#00ff66; color:#00ff66;" href="https://wa.me/573196300410?text=Hola%20NOVUX%2C%20prob%C3%A9%20NOVUX%20ARES%202.0%20y%20quiero%20cotizar%20el%20plan%20Seller%20Pro%20o%20API." target="_blank" rel="noopener noreferrer">[ COTIZAR ↗ ]</a>
     </div>
   </header>
 
@@ -831,7 +869,7 @@
   <main>
     <section class="core-frame">
       <div class="hud-header">
-        <div class="hud-title">[ NOVUX DATA FACTORY ] // ARES GRID 2.0</div>
+        <div class="hud-title">[ NOVUX DATA FACTORY ] // ARES 2.0</div>
         <div class="hud-sub">— EXTRACCIÓN 1-LINK · COMPARATIVA MULTI-TIENDA · OPCIÓN DE VENTA &amp; MEJOR PRECIO —</div>
       </div>
 
@@ -995,7 +1033,7 @@
             <span>&gt;_ CONSOLE_OUTPUT_STREAM | ARES-OS_MARKET_ENGINE v2.0</span>
             <button type="button" class="q-btn" onclick="copyLogs()">[ COPIAR LOGS ]</button>
           </div>
-          <div class="console-output" id="consoleOutput">[SYSTEM] Ares Grid OS v2.0 listo. Motor 1-Link + 8 Conectores Directos CO operativo.
+          <div class="console-output" id="consoleOutput">[SYSTEM] NOVUX ARES OS v2.0 listo. Motor 1-Link + 8 Conectores Directos CO operativo.
 [READY] Pegue el enlace de un producto en @ URL_OBJETIVO o haga clic en un DEMO LIVE para extraer, comparar y calcular rentabilidad.</div>
           <div class="cmd-row">
             <span>COMANDO &gt;</span>
@@ -1121,7 +1159,7 @@
 
   <!-- FOOTER -->
   <footer>
-    <span>[ NOVUX TECHNOLOGIES ] © 2026 // ARES GRID 2.0</span>
+    <span>[ NOVUX TECHNOLOGIES ] © 2026 // ARES 2.0</span>
     <span id="footerState">ESTADO: IDLE // CONECTORES: 8 DIRECTOS CO</span>
     <span id="footerCount">OFERTAS HOMOLOGADAS: 0</span>
   </footer>
@@ -1234,7 +1272,7 @@
     }
 
     function clearLogs() {
-      document.getElementById('consoleOutput').textContent = '[SYSTEM] Consola limpia. ARES GRID 2.0 listo.';
+      document.getElementById('consoleOutput').textContent = '[SYSTEM] Consola limpia. ARES 2.0 listo.';
     }
 
     function copyLogs() {
@@ -1309,12 +1347,23 @@
       }
     }
 
-    async function initHealth() {
+    async function initHealth(forceRefresh = false) {
+      const pill = document.getElementById('fxPill');
+      if (forceRefresh) {
+        pill.textContent = 'TRM HOY: ACTUALIZANDO... ↻';
+      }
       try {
-        const { data } = await apiFetchJson('/api/health');
+        const { data } = await apiFetchJson(forceRefresh ? '/api/health?refresh_trm=1' : '/api/health');
         if (data.fx_usd_cop) {
           currentFx = Number(data.fx_usd_cop);
-          document.getElementById('fxPill').textContent = `TRM: 1 USD = ${fmtCop(currentFx)} COP`;
+          const dateRaw = String(data.trm_date || '');
+          const dateTag = dateRaw.length >= 10 ? ` (${dateRaw.slice(8, 10)}/${dateRaw.slice(5, 7)})` : '';
+          const rateFmt = currentFx.toLocaleString('es-CO', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          pill.textContent = `TRM HOY${dateTag}: $${rateFmt} ↻`;
+          pill.title = `${data.trm_source || 'TRM Oficial CO'} · Vigente: ${dateRaw || 'Hoy'} — Clic para actualizar`;
+          if (forceRefresh) {
+            logLine('TRM', `Tasa oficial actualizada: 1 USD = $${rateFmt} COP (${data.trm_source || 'Superfinanciera CO'} · ${dateRaw || 'hoy'}).`);
+          }
         }
         const c = data.connectors || {};
         const directCount = (c.direct_free || []).length || 8;
@@ -1323,7 +1372,7 @@
           ? `[✓] ${directCount} CONECTORES DIRECTOS + ${extra} API PRO ACTIVA`
           : `[✓] ${directCount} CONECTORES DIRECTOS CO ACTIVOS · SHOPPING API LISTA`;
       } catch (_) {
-        document.getElementById('fxPill').textContent = `TRM: 1 USD = ${fmtCop(currentFx)} COP`;
+        pill.textContent = `TRM REF: ${fmtCop(currentFx)} ↻`;
       }
     }
 
@@ -1980,7 +2029,7 @@
       const s = lastData.intelligence.seller;
       const sh = lastData.intelligence.shopper;
       const text = [
-        `📊 *REPORTE NOVUX ARES GRID 2.0*`,
+        `📊 *REPORTE NOVUX ARES 2.0*`,
         `Producto: ${src.title}`,
         `Precio origen: ${fmtCop(src.price_cop)} COP`,
         `Mejor precio mercado: ${fmtCop(st.min_price_cop)} COP (${sh.best_offer ? sh.best_offer.store : 'N/A'})`,

@@ -83,10 +83,18 @@ class handler(BaseHTTPRequestHandler):
         parsed_req = urlparse(self.path)
         path = parsed_req.path.rstrip("/") or "/"
         if path == "/api/health":
+            from urllib.parse import parse_qs
+            from market_engine import get_trm_info
+
+            qs = parse_qs(parsed_req.query)
+            force = (qs.get("refresh_trm", ["0"])[0] or "0") in ("1", "true", "yes")
+            trm = get_trm_info(force_refresh=force)
             self._send_json(200, {
                 "status": "ok",
-                "engine": "NOVUX ARES GRID 2.0",
-                "fx_usd_cop": get_usd_to_cop_rate(),
+                "engine": "NOVUX ARES 2.0",
+                "fx_usd_cop": trm["rate"],
+                "trm_date": trm["date"],
+                "trm_source": trm["source"],
                 "connectors": {
                     "direct_free": [
                         "Falabella CO",
