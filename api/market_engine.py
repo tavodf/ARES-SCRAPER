@@ -327,48 +327,82 @@ def detect_brand(title: str, explicit_brand: str = "") -> str:
     return ""
 
 
+def _extract_model_signature(norm_text: str) -> list[str]:
+    """Detecta firmas de modelo (ej. rtx 5060 ti, rx 7800 xt, wh-1000xm5, mx master 3s, galaxy s24)."""
+    sigs: list[str] = []
+    # Patrones multi-token de hardware/electrónica (GPU, CPU, teléfonos, consolas, etc.)
+    for m in re.finditer(
+        r"\b(rtx|gtx|rx|arc|ryzen|core|i[3579]|iphone|ipad|galaxy|redmi|poco|pixel|macbook|ps[45]|xbox|wh|wf|mx|airpods|buds|watch)\s*[-]?(\d{2,4}[a-z]{0,3})(?:\s+(ti|super|xt|xtx|pro|max|ultra|plus|mini|se|fe|lite|air|slim))?\b",
+        norm_text,
+        re.I,
+    ):
+        parts = [p.lower() for p in m.groups() if p]
+        for p in parts:
+            if p not in sigs:
+                sigs.append(p)
+    # Códigos alfanuméricos compactos (ej. wh-ch730n, b550m, a55, 3s)
+    for tok in norm_text.split():
+        if re.search(r"[a-z]", tok) and re.search(r"\d", tok) and len(tok) <= 14:
+            if not re.fullmatch(r"\d+(gb|tb|mb|w|v|hz|mm|cm|ml|kg|l|oz|mah|p|k|g)", tok):
+                if tok not in sigs:
+                    sigs.append(tok)
+    return sigs
+
+
 def build_canonical_query(title: str, brand: str = "") -> str:
-    """Construye una consulta limpia y enfocada (marca + modelo + sustantivos clave) para búsqueda multi-tienda."""
+    """Construye una consulta limpia y precisa preservando marca + firma de modelo + categoría."""
     norm = normalize_text(title)
+    brand_norm = normalize_text(brand)
+    model_sigs = _extract_model_signature(norm)
+
     raw_tokens = norm.split()
-    tokens: list[str] = []
+    clean_tokens: list[str] = []
     seen: set[str] = set()
+    noise_extra = {
+        "lista", "listo", "sff", "pcie", "axial", "bios", "dual", "ventiladores",
+        "tecnologia", "ranuras", "hdmi", "dp", "gddr7", "gddr6", "gddr6x", "edition",
+        "edicion", "version", "series", "serie", "generacion", "gen", "compatible",
+    }
     for tok in raw_tokens:
         if len(tok) <= 1 and not tok.isdigit():
             continue
-        if tok in STOPWORDS:
+        if tok in STOPWORDS or tok in noise_extra:
             continue
         if re.fullmatch(r"\d{6,}", tok):
-            # Evitar códigos internos largos que solo existen en 1 tienda
             continue
         if tok not in seen:
             seen.add(tok)
-            tokens.append(tok)
+            clean_tokens.append(tok)
 
-    # Priorizar marca y códigos alfanuméricos de modelo (ej. wh-1000xm5, a55, 128gb)
-    brand_norm = normalize_text(brand)
-    if brand_norm and brand_norm not in seen:
-        tokens.insert(0, brand_norm)
-
-    # Limitar a 6 tokens más informativos para maximizar recall sin perder precisión
-    model_tokens = [t for t in tokens if re.search(r"[a-z]", t) and re.search(r"\d", t)]
-    other_tokens = [t for t in tokens if t not in model_tokens]
     selected: list[str] = []
-    if brand_norm and brand_norm in other_tokens:
-        selected.append(brand_norm)
-        other_tokens.remove(brand_norm)
-    selected.extend(other_tokens[:3])
-    for mt in model_tokens[:2]:
-        if mt not in selected:
-            selected.append(mt)
-    if len(selected) < 5:
-        for ot in other_tokens[3:]:
-            if ot not in selected:
-                selected.append(ot)
-            if len(selected) >= 6:
-                break
 
-    return " ".join(selected[:6]).strip()
+    def add_tok(t: str) -> None:
+        if t and t not in selected:
+            selected.append(t)
+
+    # 1. Si hay firma de modelo clara (ej. rtx 5060 ti), darle máxima prioridad junto con categoría/marca
+    if model_sigs:
+        # Categoría clave antes/después del modelo si existe
+        for cat_pair in (("tarjeta", "grafica"), ("tarjeta", "video"), ("freidora", "aire"), ("audifonos",), ("celular",), ("portatil",), ("monitor",), ("teclado",), ("mouse",), ("impresora",), ("televisor",), ("parlante",)):
+            if all(w in clean_tokens for w in cat_pair):
+                for w in cat_pair:
+                    add_tok(w)
+                break
+        if brand_norm:
+            add_tok(brand_norm)
+        for ms in model_sigs[:3]:
+            add_tok(ms)
+        return " ".join(selected[:6]).strip()
+
+    # 2. Sin código de modelo: marca + sustantivos principales
+    if brand_norm:
+        add_tok(brand_norm)
+    for tok in clean_tokens:
+        add_tok(tok)
+        if len(selected) >= 5:
+            break
+
+    return " ".join(selected[:5]).strip()
 
 
 def extract_title_from_url_slug(url: str) -> str:
@@ -631,23 +665,39 @@ def extract_source_product(
                     if m_img:
                         image_url = m_img.group(1).strip()
                 if price_val <= 0:
-                    for pat in (
-                        r'<meta[^>]+property=["\']product:price:amount["\'][^>]+content=["\']([^"\']+)["\']',
-                        r'"price"\s*:\s*"?(\d[\d.,]+)"?',
-                        r'(?:\$|COP)\s*(\d{1,3}(?:[.,]\d{3})+)',
-                    ):
-                        m_p = re.search(pat, html_body, re.I)
-                        if m_p:
-                            val = sanitize_price(m_p.group(1))
-                            if val > 0:
-                                price_val = val
-                                break
+                    if "amazon." in domain:
+                        # Selectores específicos de precio real de Amazon (nunca regex genérico de scripts)
+                        for pat in (
+                            r'"priceAmount"\s*:\s*(\d+(?:\.\d{1,2})?)',
+                            r'class=["\']a-offscreen["\'][^>]*>\s*(?:US\$|\$|USD)\s*(\d[\d,]*\.\d{2})\s*<',
+                            r'"buyingPrice"\s*:\s*(\d+(?:\.\d{1,2})?)',
+                        ):
+                            m_ap = re.search(pat, html_body, re.I)
+                            if m_ap:
+                                val = sanitize_price(m_ap.group(1))
+                                if 5 <= val <= 25000:
+                                    price_val = val
+                                    currency = "USD"
+                                    extraction_method = "amazon_price"
+                                    break
+                    else:
+                        for pat in (
+                            r'<meta[^>]+property=["\']product:price:amount["\'][^>]+content=["\']([^"\']+)["\']',
+                            r'<meta[^>]+content=["\']([^"\']+)["\'][^>]+property=["\']product:price:amount["\']',
+                            r'(?:COP|\$)\s*(\d{2,3}(?:[.,]\d{3})+)',
+                        ):
+                            m_p = re.search(pat, html_body, re.I)
+                            if m_p:
+                                val = sanitize_price(m_p.group(1))
+                                if val >= 15000:
+                                    price_val = val
+                                    break
                     m_cur = re.search(
                         r'<meta[^>]+property=["\']product:price:currency["\'][^>]+content=["\']([^"\']+)["\']',
                         html_body,
                         re.I,
                     )
-                    if m_cur:
+                    if m_cur and not ("amazon." in domain and currency == "USD"):
                         currency = m_cur.group(1).strip().upper()
 
         # 1C. Fallback desde slug de la URL si el sitio devolvió captcha/403
@@ -1109,76 +1159,113 @@ def _extract_tokens(text: str) -> set[str]:
     }
 
 
+TECH_HARDWARE_TERMS = {
+    "rtx", "gtx", "geforce", "radeon", "gpu", "grafica", "video", "pcie", "gddr6", "gddr7",
+    "procesador", "ryzen", "intel", "motherboard", "ram", "ssd", "nvme", "audifonos",
+    "celular", "smartphone", "portatil", "laptop", "monitor", "teclado", "mouse", "consola",
+    "playstation", "xbox", "nintendo", "freidora", "televisor", "impresora", "parlante",
+}
+NON_TECH_NOISE_TERMS = {
+    "regalos", "mensajes", "autoadhesiva", "novela", "libro", "libros", "cuaderno",
+    "cumpleanos", "navidad", "felicitacion", "ocasion", "papeleria", "peluche", "camiseta",
+    "pantalon", "zapatos", "chocolates", "galletas", "jabon", "shampoo", "detergente",
+}
+
+
 def score_and_filter_offers(
     source: dict[str, Any],
     raw_offers: list[dict[str, Any]],
 ) -> list[dict[str, Any]]:
-    """Calcula score de similitud (0-100), filtra accesorios/outliers y deduplica."""
+    """Calcula score estricto de homologación (0-100), bloquea falsos positivos y deduplica."""
     src_title = source.get("title") or source.get("canonical_query") or ""
-    src_tokens = _extract_tokens(src_title) or _extract_tokens(source.get("canonical_query", ""))
+    src_norm = normalize_text(src_title)
+    src_query_tokens = _extract_tokens(source.get("canonical_query", ""))
+    src_tokens = src_query_tokens or _extract_tokens(src_title)
+    src_all_tokens = _extract_tokens(src_title) | src_query_tokens
     src_brand = normalize_text(source.get("brand", ""))
     src_price = int(source.get("price_cop") or 0)
-    src_has_accessory = bool(src_tokens & ACCESSORY_TERMS)
-    src_models = {t for t in src_tokens if re.search(r"[a-z]", t) and re.search(r"\d", t)}
+    src_has_accessory = bool(src_all_tokens & ACCESSORY_TERMS)
+    src_is_tech = bool(src_all_tokens & TECH_HARDWARE_TERMS)
+    src_model_sigs = set(_extract_model_signature(src_norm))
+
+    # Tokens clave no genéricos (excluye palabras demasiado amplias como "tarjeta" o "negro")
+    generic_ambiguous = {"tarjeta", "base", "caja", "juego", "set", "kit", "pack", "combo", "mini", "pro", "max", "plus"}
+    src_core_tokens = {t for t in src_tokens if t not in generic_ambiguous} or src_tokens
 
     seen: set[str] = set()
     scored: list[dict[str, Any]] = []
 
     for offer in raw_offers:
         price_cop = int(offer.get("price_cop") or 0)
-        if price_cop < 3000:
+        if price_cop < 10000:
             continue
 
         o_title = str(offer.get("title") or "")
+        o_norm = normalize_text(o_title)
         o_tokens = _extract_tokens(o_title)
         o_brand = normalize_text(offer.get("brand") or detect_brand(o_title))
+        o_model_sigs = set(_extract_model_signature(o_norm))
 
-        # Guardia anti-accesorios (evitar comparar funda de $25k contra equipo de $1.5M)
-        if not src_has_accessory and (o_tokens & ACCESSORY_TERMS):
-            if src_price > 0 and price_cop < src_price * 0.25:
-                continue
-
-        # Guardia de rango de precio si el origen tiene precio conocido
-        if src_price > 0:
-            ratio = price_cop / src_price
-            if ratio < 0.18 or ratio > 4.5:
-                continue
-
-        overlap = len(src_tokens & o_tokens)
-        union = max(1, len(src_tokens | o_tokens))
-        recall = overlap / max(1, len(src_tokens))
-        jaccard = overlap / union
-
-        score = int(round((recall * 52.0) + (jaccard * 18.0)))
-        brand_match = bool(src_brand and (src_brand == o_brand or src_brand in o_tokens))
-        brand_conflict = bool(src_brand and o_brand and src_brand != o_brand and src_brand not in o_tokens)
-        model_match = bool(src_models and (src_models & o_tokens))
-        other_models = {t for t in o_tokens if re.search(r"[a-z]", t) and re.search(r"\d", t)}
-        model_conflict = bool(src_models and other_models and not model_match)
-
-        if brand_match:
-            score += 20
-        elif brand_conflict:
-            score -= 30
-
-        if model_match:
-            score += 28
-        elif model_conflict:
-            score -= 15
-
-        score = max(5, min(99, score))
-
-        if overlap == 0 and score < 25:
+        # 1. Guardia de categoría: si el origen es hardware/tecnología, rechazar papelería/libros/regalos
+        if src_is_tech and (o_tokens & NON_TECH_NOISE_TERMS):
             continue
 
-        dedup_key = f"{offer.get('store','').lower()}::{offer.get('seller','').lower()}::{normalize_text(o_title)[:50]}::{price_cop}"
+        # 2. Guardia anti-accesorios
+        if not src_has_accessory and (o_tokens & ACCESSORY_TERMS):
+            if src_price > 0 and price_cop < src_price * 0.30:
+                continue
+            if src_price == 0 and price_cop < 45000:
+                continue
+
+        # 3. Guardia de coherencia de precio (solo si el origen tiene precio real normalizado)
+        if src_price >= 20000:
+            ratio = price_cop / src_price
+            if ratio < 0.25 or ratio > 3.5:
+                continue
+
+        core_overlap = len(src_core_tokens & o_tokens)
+        full_overlap = len(src_tokens & o_tokens)
+        if core_overlap == 0 and not (src_model_sigs & o_model_sigs):
+            continue
+
+        recall = core_overlap / max(1, len(src_core_tokens))
+        jaccard = full_overlap / max(1, len(src_tokens | o_tokens))
+
+        score = int(round((recall * 56.0) + (jaccard * 18.0)))
+        brand_match = bool(src_brand and (src_brand == o_brand or src_brand in o_tokens))
+        brand_conflict = bool(src_brand and o_brand and src_brand != o_brand and src_brand not in o_tokens)
+
+        model_overlap = src_model_sigs & o_model_sigs
+        model_exact = bool(src_model_sigs and len(model_overlap) >= min(2, len(src_model_sigs)))
+        model_partial = bool(model_overlap and not model_exact)
+        model_conflict = bool(src_model_sigs and o_model_sigs and not model_overlap)
+
+        if brand_match:
+            score += 18
+        elif brand_conflict:
+            score -= 22
+
+        if model_exact:
+            score += 32
+        elif model_partial:
+            score += 14
+        elif model_conflict:
+            score -= 18
+
+        score = max(0, min(99, score))
+
+        # UMBRAL ESTRICTO: nunca mostrar coincidencias basura (< 38%)
+        if score < 38:
+            continue
+
+        dedup_key = f"{offer.get('store','').lower()}::{offer.get('seller','').lower()}::{o_norm[:50]}::{price_cop}"
         if dedup_key in seen:
             continue
         seen.add(dedup_key)
 
         item = dict(offer)
         item["match_score"] = score
-        item["match_type"] = "exact" if (score >= 70 or (model_match and not brand_conflict)) else "similar"
+        item["match_type"] = "exact" if (score >= 72 or (model_exact and not brand_conflict)) else "similar"
         if src_price > 0:
             diff_cop = price_cop - src_price
             item["diff_vs_source_cop"] = diff_cop
@@ -1188,13 +1275,9 @@ def score_and_filter_offers(
             item["diff_vs_source_pct"] = 0.0
         scored.append(item)
 
-    # Priorizar ofertas de alta similitud (>= 35); si hay pocas, incluir las mejores disponibles
-    strong = [o for o in scored if o["match_score"] >= 35]
-    pool = strong if len(strong) >= 3 else sorted(scored, key=lambda x: (-x["match_score"], x["price_cop"]))[:18]
-
-    # Ordenar: primero coincidencias exactas por precio, luego alternativas similares por precio
-    pool.sort(key=lambda x: (0 if x.get("match_type") == "exact" else 1, x["price_cop"], -x["match_score"]))
-    return pool[:24]
+    # Ordenar: primero coincidencias exactas por precio, luego alternativas comparables por mayor match y precio
+    scored.sort(key=lambda x: (0 if x.get("match_type") == "exact" else 1, -x["match_score"] if x.get("match_type") != "exact" else 0, x["price_cop"]))
+    return scored[:24]
 
 
 def round_psychological_cop(amount: float) -> int:
@@ -1377,22 +1460,27 @@ def analyze_product_opportunity(
     raw_offers, telemetry = discover_market_offers(search_query, fx_rate)
     offers = score_and_filter_offers(source, raw_offers)
 
-    # Si hubo pocas ofertas homologadas (< 4), ampliar a los 2 términos principales (marca + categoría)
+    # Si hubo pocas ofertas homologadas (< 4), ampliar preservando firma de modelo (ej. "tarjeta grafica rtx" o "rtx 5060")
     if len(offers) < 4 and len(search_query.split()) > 2:
-        broader_query = " ".join(search_query.split()[:2])
-        extra_offers, extra_tel = discover_market_offers(broader_query, fx_rate)
-        if extra_offers:
-            raw_offers.extend(extra_offers)
-            offers = score_and_filter_offers(source, raw_offers)
-            by_name = {t["connector"]: t for t in telemetry}
-            for et in extra_tel:
-                name = et["connector"]
-                if name in by_name:
-                    by_name[name]["count"] = max(by_name[name].get("count", 0), et.get("count", 0))
-                    if et.get("status") == "ok":
-                        by_name[name]["status"] = "ok"
-                else:
-                    telemetry.append(et)
+        sigs = _extract_model_signature(normalize_text(source.get("title", "")))
+        if len(sigs) >= 2:
+            broader_query = " ".join(sigs[:2])
+        else:
+            broader_query = " ".join(search_query.split()[:3])
+        if broader_query and broader_query != search_query:
+            extra_offers, extra_tel = discover_market_offers(broader_query, fx_rate)
+            if extra_offers:
+                raw_offers.extend(extra_offers)
+                offers = score_and_filter_offers(source, raw_offers)
+                by_name = {t["connector"]: t for t in telemetry}
+                for et in extra_tel:
+                    name = et["connector"]
+                    if name in by_name:
+                        by_name[name]["count"] = max(by_name[name].get("count", 0), et.get("count", 0))
+                        if et.get("status") == "ok":
+                            by_name[name]["status"] = "ok"
+                    else:
+                        telemetry.append(et)
 
     intelligence = compute_market_intelligence(
         source=source,
