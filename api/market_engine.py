@@ -944,8 +944,11 @@ def discover_market_offers(query: str, fx_rate: float) -> tuple[list[dict[str, A
         ("Falabella CO", "direct_free", lambda: _search_falabella_co(query, fx_rate)),
         ("Jumbo Colombia", "direct_free", lambda: _search_vtex_intelligent("Jumbo CO", "https://www.jumbocolombia.com", "jumbo_vtex", query, fx_rate)),
         ("Olímpica", "direct_free", lambda: _search_vtex_intelligent("Olímpica", "https://www.olimpica.com", "olimpica_vtex", query, fx_rate)),
+        ("Tiendas Metro CO", "direct_free", lambda: _search_vtex_intelligent("Metro CO", "https://www.tiendasmetro.co", "metro_vtex", query, fx_rate)),
         ("Panamericana", "direct_free", lambda: _search_panamericana(query, fx_rate)),
+        ("Pepeganga", "direct_free", lambda: _search_vtex_intelligent("Pepeganga", "https://www.pepeganga.com", "pepeganga_vtex", query, fx_rate)),
         ("Homecenter CO", "direct_free", lambda: _search_homecenter(query, fx_rate)),
+        ("Tugó CO", "direct_free", lambda: _search_vtex_intelligent("Tugó CO", "https://www.tugo.co", "tugo_vtex", query, fx_rate)),
     ]
 
     if serper_key:
